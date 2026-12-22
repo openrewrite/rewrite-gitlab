@@ -17,19 +17,22 @@ package org.openrewrite.gitlab;
 
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
+import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
 import static org.openrewrite.yaml.Assertions.yaml;
 
 class RemoveTemplateTest implements RewriteTest {
+    @Override
+    public void defaults(RecipeSpec spec) {
+        spec.recipe(new RemoveTemplate("Terraform/Base.gitlab-ci.yml"));
+    }
+
     @DocumentExample
     @Test
     void removeTemplate() {
-        rewriteRun(spec -> spec.recipe(
-            new RemoveTemplate(
-              "Terraform/Base.gitlab-ci.yml"
-            )),
-          //language=yaml
+        //language=yaml
+        rewriteRun(
           yaml(
             """
               include:
