@@ -62,7 +62,7 @@ public class RemoveComponentInput extends Recipe {
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         ComponentMatcher matcher = new ComponentMatcher(component, version);
-        return Preconditions.check(new FindSourceFiles(".gitlab-ci.yml"), new YamlIsoVisitor<ExecutionContext>() {
+        return Preconditions.check(new IsGitLabCiFile(), new YamlIsoVisitor<ExecutionContext>() {
             @Override
             public Yaml.Document visitDocument(Yaml.Document document, ExecutionContext ctx) {
                 getCursor().putMessage(ALIASES, YamlAnchors.aliasesIn(document));

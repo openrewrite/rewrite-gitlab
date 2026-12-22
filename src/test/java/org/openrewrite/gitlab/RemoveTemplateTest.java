@@ -44,4 +44,26 @@ class RemoveTemplateTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void removeTemplateFromYamlExtension() {
+        rewriteRun(spec -> spec.recipe(
+            new RemoveTemplate(
+              "Terraform/Base.gitlab-ci.yml"
+            )),
+          //language=yaml
+          yaml(
+            """
+              include:
+                - template: Terraform/Base.gitlab-ci.yml
+                - template: OpenTofu/Base.gitlab-ci.yml
+              """,
+            """
+              include:
+                - template: OpenTofu/Base.gitlab-ci.yml
+              """,
+            source -> source.path(".gitlab-ci.yaml")
+          )
+        );
+    }
 }

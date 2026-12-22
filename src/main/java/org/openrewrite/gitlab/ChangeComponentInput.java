@@ -85,7 +85,7 @@ public class ChangeComponentInput extends Recipe {
     /// Like [#getVisitor()], but only changes an existing value that `changeValue` accepts.
     TreeVisitor<?, ExecutionContext> getVisitor(Predicate<Yaml.Scalar> changeValue) {
         ComponentMatcher matcher = new ComponentMatcher(component, version);
-        return Preconditions.check(new FindSourceFiles(".gitlab-ci.yml"), new YamlIsoVisitor<ExecutionContext>() {
+        return Preconditions.check(new IsGitLabCiFile(), new YamlIsoVisitor<ExecutionContext>() {
             @Override
             public Yaml.Document visitDocument(Yaml.Document document, ExecutionContext ctx) {
                 getCursor().putMessage(ALIASES, YamlAnchors.aliasesIn(document));

@@ -64,7 +64,7 @@ public class MigrateTemplateToComponent extends Recipe {
                 "$.include[?(@.template =~ '" + oldTemplate + "(?:@.+)?')]");
         String componentYaml = buildComponentYaml();
         return Preconditions.check(
-                new FindSourceFiles(".gitlab-ci.yml"),
+                new IsGitLabCiFile(),
                 new YamlIsoVisitor<ExecutionContext>() {
                     @Override
                     public Yaml.Sequence.@Nullable Entry visitSequenceEntry(Yaml.Sequence.Entry entry, ExecutionContext ctx) {

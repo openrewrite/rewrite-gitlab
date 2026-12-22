@@ -55,7 +55,7 @@ public class MigrateToRules extends Recipe {
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         return Preconditions.check(
-                new FindSourceFiles("**/.gitlab-ci.yml"),
+                new IsGitLabCiFile(),
                 new YamlIsoVisitor<ExecutionContext>() {
                     @Override
                     public Yaml.Document visitDocument(Yaml.Document document, ExecutionContext ctx) {
