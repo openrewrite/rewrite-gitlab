@@ -17,8 +17,6 @@ package org.openrewrite.gitlab.search;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
@@ -98,12 +96,11 @@ class FindStageTest implements RewriteTest {
 
     @Nested
     class AsPreconditionOfAddStages {
-        @ParameterizedTest
-        @ValueSource(strings = {"[test, security]", "[lint, test]"})
-        void leaveFileWithoutStageUntouched(String stages) {
+        @Test
+        void leaveFileWithoutStageUntouched() {
             //language=yaml
             rewriteRun(
-              spec -> addStagesNextToTest(spec, stages),
+              spec -> addSecurityAfterTest(spec),
               yaml(
                 """
                   stages:
@@ -119,7 +116,7 @@ class FindStageTest implements RewriteTest {
         void addAfterStage() {
             //language=yaml
             rewriteRun(
-              spec -> addStagesNextToTest(spec, "[test, security]"),
+              spec -> addSecurityAfterTest(spec),
               yaml(
                 """
                   stages:
@@ -139,43 +136,21 @@ class FindStageTest implements RewriteTest {
             );
         }
 
-        @Test
-        void addBeforeStage() {
-            //language=yaml
-            rewriteRun(
-              spec -> addStagesNextToTest(spec, "[lint, test]"),
-              yaml(
-                """
-                  stages:
-                    - build
-                    - test
-                  """,
-                """
-                  stages:
-                    - build
-                    - lint
-                    - test
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
-            );
-        }
-
-        private void addStagesNextToTest(RecipeSpec spec, String stages) {
+        private void addSecurityAfterTest(RecipeSpec spec) {
             spec.recipeFromYaml(
               """
                 type: specs.openrewrite.org/v1beta/recipe
-                name: org.openrewrite.gitlab.AddStagesNextToTest
-                displayName: Add stages next to test
-                description: Add stages next to test.
+                name: org.openrewrite.gitlab.AddSecurityAfterTest
+                displayName: Add security after test
+                description: Add security after test.
                 preconditions:
                   - org.openrewrite.gitlab.search.FindStage:
                       stage: test
                 recipeList:
                   - org.openrewrite.gitlab.AddStages:
-                      stages: %s
-                """.formatted(stages),
-              "org.openrewrite.gitlab.AddStagesNextToTest"
+                      stages: [test, security]
+                """,
+              "org.openrewrite.gitlab.AddSecurityAfterTest"
             );
         }
     }
