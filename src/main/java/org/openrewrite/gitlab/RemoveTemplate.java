@@ -40,6 +40,6 @@ public class RemoveTemplate extends Recipe {
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         return new DeleteKey(
                 "$.include[?(@.template =~ '" + oldTemplate + "(?:@.+)?')]",
-                ".gitlab-ci.yml").getVisitor();
+                IsGitLabCiFile.FILE_PATTERN).getVisitor();
     }
 }

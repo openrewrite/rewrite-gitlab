@@ -19,6 +19,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
+import org.openrewrite.gitlab.IsGitLabCiFile;
 import org.openrewrite.gitlab.YamlAnchors;
 import org.openrewrite.gitlab.table.GitLabIncludes;
 import org.openrewrite.marker.SearchResult;
@@ -54,7 +55,7 @@ public class FindIncludes extends Recipe {
         for (String type : TYPES) {
             typeMatchers.put(type, new JsonPathMatcher("$.include." + type));
         }
-        return Preconditions.check(new FindSourceFiles(".gitlab-ci.yml"), new YamlIsoVisitor<ExecutionContext>() {
+        return Preconditions.check(new IsGitLabCiFile(), new YamlIsoVisitor<ExecutionContext>() {
             private Map<UUID, Yaml> aliases = emptyMap();
 
             @Override

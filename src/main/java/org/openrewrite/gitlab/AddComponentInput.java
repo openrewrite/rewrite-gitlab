@@ -70,7 +70,7 @@ public class AddComponentInput extends Recipe {
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         ComponentMatcher matcher = new ComponentMatcher(component, version);
-        return Preconditions.check(new FindSourceFiles(".gitlab-ci.yml"), new YamlVisitor<ExecutionContext>() {
+        return Preconditions.check(new IsGitLabCiFile(), new YamlVisitor<ExecutionContext>() {
             @Override
             public Yaml visitDocuments(Yaml.Documents documents, ExecutionContext ctx) {
                 Yaml.Documents d = documents;

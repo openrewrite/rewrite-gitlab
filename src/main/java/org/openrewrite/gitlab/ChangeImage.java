@@ -65,7 +65,7 @@ public class ChangeImage extends Recipe {
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return Preconditions.check(new FindSourceFiles(".gitlab-ci.yml"), new ChangeImageVisitor(reference -> {
+        return Preconditions.check(new IsGitLabCiFile(), new ChangeImageVisitor(reference -> {
             if (!matches(reference)) {
                 return reference;
             }

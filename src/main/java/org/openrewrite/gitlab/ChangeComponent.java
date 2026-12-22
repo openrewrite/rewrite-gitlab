@@ -68,7 +68,7 @@ public class ChangeComponent extends Recipe {
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         ComponentMatcher matcher = new ComponentMatcher(oldComponent, oldComponentVersion);
-        return Preconditions.check(new FindSourceFiles(".gitlab-ci.yml"), new YamlIsoVisitor<ExecutionContext>() {
+        return Preconditions.check(new IsGitLabCiFile(), new YamlIsoVisitor<ExecutionContext>() {
             @Override
             public Yaml.Document visitDocument(Yaml.Document document, ExecutionContext ctx) {
                 getCursor().putMessage(INCLUDED_COMPONENTS, includedComponents(document, getCursor().getParentOrThrow()));
