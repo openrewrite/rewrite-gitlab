@@ -25,11 +25,11 @@ import org.openrewrite.TreeVisitor;
 @EqualsAndHashCode(callSuper = false)
 @Value
 public class IsGitLabCiFile extends Recipe {
-    static final String FILE_PATTERN = "**/.gitlab-ci.{yml,yaml}";
+    static final String FILE_PATTERN = "**/.gitlab-ci.yml";
 
     String displayName = "Is GitLab CI file";
 
-    String description = "Checks if the file is named `.gitlab-ci.yml` or `.gitlab-ci.yaml`, in any directory.";
+    String description = "Checks if the file is named `.gitlab-ci.yml`, in any directory.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

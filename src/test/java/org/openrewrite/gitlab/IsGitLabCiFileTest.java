@@ -32,7 +32,10 @@ class IsGitLabCiFileTest implements RewriteTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {".gitlab-ci.yml", ".gitlab-ci.yaml", "my/path/.gitlab-ci.yml", "my/path/.gitlab-ci.yaml"})
+    @ValueSource(strings = {
+      ".gitlab-ci.yml",
+      "my/path/.gitlab-ci.yml"
+    })
     void detectGitLabCiFile(String path) {
         //language=yaml
         rewriteRun(
@@ -54,7 +57,12 @@ class IsGitLabCiFileTest implements RewriteTest {
     @Nested
     class NoChange {
         @ParameterizedTest
-        @ValueSource(strings = {"gitlab-ci.yml", "build.gitlab-ci.yml", ".gitlab-ci.yml.yml", ".gitlab-ci/build.yml"})
+        @ValueSource(strings = {
+          ".gitlab-ci.yaml",
+          "gitlab-ci.yml",
+          "build.gitlab-ci.yml",
+          ".gitlab-ci/build.yml"
+        })
         void otherFile(String path) {
             //language=yaml
             rewriteRun(

@@ -51,24 +51,6 @@ class AddStagesTest implements RewriteTest {
     }
 
     @Test
-    void addNewToYamlExtension() {
-        //language=yaml
-        rewriteRun(
-          yaml(
-            """
-              """,
-            """
-              stages:
-                - build
-                - test
-                - deploy
-              """,
-            source -> source.path(".gitlab-ci.yaml")
-          )
-        );
-    }
-
-    @Test
     void replaceExisting() {
         //language=yaml
         rewriteRun(
