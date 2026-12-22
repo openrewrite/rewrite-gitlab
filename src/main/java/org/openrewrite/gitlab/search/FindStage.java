@@ -44,7 +44,7 @@ public class FindStage extends Recipe {
             @Override
             public Yaml.Mapping.Entry visitMappingEntry(Yaml.Mapping.Entry entry, ExecutionContext ctx) {
                 Yaml.Mapping.Entry e = super.visitMappingEntry(entry, ctx);
-                if (STAGES.matches(getCursor()) && e.getValue() instanceof Yaml.Sequence) {
+                if (e.getValue() instanceof Yaml.Sequence && STAGES.matches(getCursor())) {
                     Yaml.Sequence stages = (Yaml.Sequence) e.getValue();
                     return e.withValue(stages.withEntries(ListUtils.map(stages.getEntries(), it ->
                             isStage(it.getBlock()) ? it.withBlock(SearchResult.found(it.getBlock())) : it)));
