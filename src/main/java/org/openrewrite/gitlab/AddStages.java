@@ -30,7 +30,7 @@ import java.util.List;
 public class AddStages extends Recipe {
     @Option(displayName = "Stages",
             description = "Stages to add, in the order they run. A stage missing from an existing `stages` list goes after " +
-                          "the listed stage before it.",
+                    "the listed stage before it.",
             example = "build,test,deploy")
     List<String> stages;
 
@@ -46,6 +46,6 @@ public class AddStages extends Recipe {
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return MergeKeyword.list("stages", stages, acceptTheirs).getVisitor();
+        return MergeKeyword.list( "stages", stages, acceptTheirs ).getVisitor();
     }
 }

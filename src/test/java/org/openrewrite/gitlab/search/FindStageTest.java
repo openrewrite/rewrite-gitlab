@@ -26,7 +26,7 @@ import static org.openrewrite.yaml.Assertions.yaml;
 class FindStageTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(new FindStage("test"));
+        spec.recipe( new FindStage( "test" ) );
     }
 
     @DocumentExample
@@ -34,21 +34,21 @@ class FindStageTest implements RewriteTest {
     void findStage() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              stages:
-                - build
-                - test
-                - deploy
-              """,
-            """
-              stages:
-                - build
-                - ~~>test
-                - deploy
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                stages:
+                                  - build
+                                  - test
+                                  - deploy
+                                """,
+                        """
+                                stages:
+                                  - build
+                                  - ~~>test
+                                  - deploy
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -56,15 +56,15 @@ class FindStageTest implements RewriteTest {
     void findStageInInlineList() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              stages: [build, "test", deploy]
-              """,
-            """
-              stages: [build, ~~>"test", deploy]
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                stages: [build, "test", deploy]
+                                """,
+                        """
+                                stages: [build, ~~>"test", deploy]
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -72,25 +72,25 @@ class FindStageTest implements RewriteTest {
     void findStageBelowSpecHeader() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              spec:
-                inputs:
-                  environment:
-              ---
-              stages:
-                - test
-              """,
-            """
-              spec:
-                inputs:
-                  environment:
-              ---
-              stages:
-                - ~~>test
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                spec:
+                                  inputs:
+                                    environment:
+                                ---
+                                stages:
+                                  - test
+                                """,
+                        """
+                                spec:
+                                  inputs:
+                                    environment:
+                                ---
+                                stages:
+                                  - ~~>test
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -100,15 +100,15 @@ class FindStageTest implements RewriteTest {
         void leaveFileWithoutStageUntouched() {
             //language=yaml
             rewriteRun(
-              spec -> addSecurityAfterTest(spec),
-              yaml(
-                """
-                  stages:
-                    - build
-                    - test-e2e
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    spec -> addSecurityAfterTest( spec ),
+                    yaml(
+                            """
+                                    stages:
+                                      - build
+                                      - test-e2e
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
 
@@ -116,41 +116,41 @@ class FindStageTest implements RewriteTest {
         void addAfterStage() {
             //language=yaml
             rewriteRun(
-              spec -> addSecurityAfterTest(spec),
-              yaml(
-                """
-                  stages:
-                    - build
-                    - test
-                    - deploy
-                  """,
-                """
-                  stages:
-                    - build
-                    - test
-                    - security
-                    - deploy
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    spec -> addSecurityAfterTest( spec ),
+                    yaml(
+                            """
+                                    stages:
+                                      - build
+                                      - test
+                                      - deploy
+                                    """,
+                            """
+                                    stages:
+                                      - build
+                                      - test
+                                      - security
+                                      - deploy
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
 
         private void addSecurityAfterTest(RecipeSpec spec) {
             spec.recipeFromYaml(
-              """
-                type: specs.openrewrite.org/v1beta/recipe
-                name: org.openrewrite.gitlab.AddSecurityAfterTest
-                displayName: Add security after test
-                description: Add security after test.
-                preconditions:
-                  - org.openrewrite.gitlab.search.FindStage:
-                      stage: test
-                recipeList:
-                  - org.openrewrite.gitlab.AddStages:
-                      stages: [test, security]
-                """,
-              "org.openrewrite.gitlab.AddSecurityAfterTest"
+                    """
+                            type: specs.openrewrite.org/v1beta/recipe
+                            name: org.openrewrite.gitlab.AddSecurityAfterTest
+                            displayName: Add security after test
+                            description: Add security after test.
+                            preconditions:
+                              - org.openrewrite.gitlab.search.FindStage:
+                                  stage: test
+                            recipeList:
+                              - org.openrewrite.gitlab.AddStages:
+                                  stages: [test, security]
+                            """,
+                    "org.openrewrite.gitlab.AddSecurityAfterTest"
             );
         }
     }
@@ -161,14 +161,14 @@ class FindStageTest implements RewriteTest {
         void partOfStageName() {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  stages:
-                    - test-e2e
-                    - integration-test
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    yaml(
+                            """
+                                    stages:
+                                      - test-e2e
+                                      - integration-test
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
 
@@ -176,14 +176,14 @@ class FindStageTest implements RewriteTest {
         void stageOnlyUsedByJob() {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  unit:
-                    stage: test
-                    script: ./gradlew test
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    yaml(
+                            """
+                                    unit:
+                                      stage: test
+                                      script: ./gradlew test
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
 
@@ -191,19 +191,19 @@ class FindStageTest implements RewriteTest {
         void stagesKeyInsideJob() {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  stages:
-                    - build
-                  unit:
-                    variables:
-                      stages:
-                        - test
-                    stages:
-                      - test
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    yaml(
+                            """
+                                    stages:
+                                      - build
+                                    unit:
+                                      variables:
+                                        stages:
+                                          - test
+                                      stages:
+                                        - test
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
 
@@ -211,13 +211,13 @@ class FindStageTest implements RewriteTest {
         void otherFile() {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  stages:
-                    - test
-                  """,
-                source -> source.path("azure-pipelines.yml")
-              )
+                    yaml(
+                            """
+                                    stages:
+                                      - test
+                                    """,
+                            source -> source.path( "azure-pipelines.yml" )
+                    )
             );
         }
     }

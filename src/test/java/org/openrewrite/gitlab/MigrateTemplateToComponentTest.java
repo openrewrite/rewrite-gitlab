@@ -29,11 +29,11 @@ class MigrateTemplateToComponentTest implements RewriteTest {
 
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(new MigrateTemplateToComponent(
-          "Terraform/Base.latest.gitlab-ci.yml",
-          "$CI_SERVER_FQDN/components/opentofu/job-templates",
-          "~latest",
-          List.of("version: ~latest", "opentofu_version: 1.6.0")));
+        spec.recipe( new MigrateTemplateToComponent(
+                "Terraform/Base.latest.gitlab-ci.yml",
+                "$CI_SERVER_FQDN/components/opentofu/job-templates",
+                "~latest",
+                List.of( "version: ~latest", "opentofu_version: 1.6.0" ) ) );
     }
 
     @DocumentExample
@@ -41,20 +41,20 @@ class MigrateTemplateToComponentTest implements RewriteTest {
     void migrateTemplateToComponent() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              include:
-                - template: Terraform/Base.latest.gitlab-ci.yml
-              """,
-            """
-              include:
-                - component: $CI_SERVER_FQDN/components/opentofu/job-templates@~latest
-                  inputs:
-                    version: ~latest
-                    opentofu_version: 1.6.0
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                include:
+                                  - template: Terraform/Base.latest.gitlab-ci.yml
+                                """,
+                        """
+                                include:
+                                  - component: $CI_SERVER_FQDN/components/opentofu/job-templates@~latest
+                                    inputs:
+                                      version: ~latest
+                                      opentofu_version: 1.6.0
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -62,22 +62,22 @@ class MigrateTemplateToComponentTest implements RewriteTest {
     void leaveSiblingIncludesAlone() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              include:
-                - template: Gradle.gitlab-ci.yml
-                - template: Terraform/Base.latest.gitlab-ci.yml
-              """,
-            """
-              include:
-                - template: Gradle.gitlab-ci.yml
-                - component: $CI_SERVER_FQDN/components/opentofu/job-templates@~latest
-                  inputs:
-                    version: ~latest
-                    opentofu_version: 1.6.0
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                include:
+                                  - template: Gradle.gitlab-ci.yml
+                                  - template: Terraform/Base.latest.gitlab-ci.yml
+                                """,
+                        """
+                                include:
+                                  - template: Gradle.gitlab-ci.yml
+                                  - component: $CI_SERVER_FQDN/components/opentofu/job-templates@~latest
+                                    inputs:
+                                      version: ~latest
+                                      opentofu_version: 1.6.0
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -85,20 +85,20 @@ class MigrateTemplateToComponentTest implements RewriteTest {
     void migrateFourSpaceIndent() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              include:
-                  - template: Terraform/Base.latest.gitlab-ci.yml
-              """,
-            """
-              include:
-                  - component: $CI_SERVER_FQDN/components/opentofu/job-templates@~latest
-                    inputs:
-                        version: ~latest
-                        opentofu_version: 1.6.0
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                include:
+                                    - template: Terraform/Base.latest.gitlab-ci.yml
+                                """,
+                        """
+                                include:
+                                    - component: $CI_SERVER_FQDN/components/opentofu/job-templates@~latest
+                                      inputs:
+                                          version: ~latest
+                                          opentofu_version: 1.6.0
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -106,20 +106,20 @@ class MigrateTemplateToComponentTest implements RewriteTest {
     void matchTemplateWithRefSuffix() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              include:
-                - template: Terraform/Base.latest.gitlab-ci.yml@main
-              """,
-            """
-              include:
-                - component: $CI_SERVER_FQDN/components/opentofu/job-templates@~latest
-                  inputs:
-                    version: ~latest
-                    opentofu_version: 1.6.0
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                include:
+                                  - template: Terraform/Base.latest.gitlab-ci.yml@main
+                                """,
+                        """
+                                include:
+                                  - component: $CI_SERVER_FQDN/components/opentofu/job-templates@~latest
+                                    inputs:
+                                      version: ~latest
+                                      opentofu_version: 1.6.0
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -127,22 +127,22 @@ class MigrateTemplateToComponentTest implements RewriteTest {
     void addComponentWithoutInputs() {
         //language=yaml
         rewriteRun(
-          spec -> spec.recipe(new MigrateTemplateToComponent(
-            "Terraform/Base.latest.gitlab-ci.yml",
-            "$CI_SERVER_FQDN/components/opentofu/job-templates",
-            "~latest",
-            null)),
-          yaml(
-            """
-              include:
-                - template: Terraform/Base.latest.gitlab-ci.yml
-              """,
-            """
-              include:
-                - component: $CI_SERVER_FQDN/components/opentofu/job-templates@~latest
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                spec -> spec.recipe( new MigrateTemplateToComponent(
+                        "Terraform/Base.latest.gitlab-ci.yml",
+                        "$CI_SERVER_FQDN/components/opentofu/job-templates",
+                        "~latest",
+                        null ) ),
+                yaml(
+                        """
+                                include:
+                                  - template: Terraform/Base.latest.gitlab-ci.yml
+                                """,
+                        """
+                                include:
+                                  - component: $CI_SERVER_FQDN/components/opentofu/job-templates@~latest
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -152,17 +152,17 @@ class MigrateTemplateToComponentTest implements RewriteTest {
         void includeDefinesAnAnchor() {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  include:
-                    - template: Terraform/Base.latest.gitlab-ci.yml
-                      inputs:
-                        opentofu_version: &opentofu_version 1.6.0
-                  variables:
-                    OPENTOFU_VERSION: *opentofu_version
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    yaml(
+                            """
+                                    include:
+                                      - template: Terraform/Base.latest.gitlab-ci.yml
+                                        inputs:
+                                          opentofu_version: &opentofu_version 1.6.0
+                                    variables:
+                                      OPENTOFU_VERSION: *opentofu_version
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
 
@@ -170,13 +170,13 @@ class MigrateTemplateToComponentTest implements RewriteTest {
         void templateAbsent() {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  include:
-                    - template: Gradle.gitlab-ci.yml
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    yaml(
+                            """
+                                    include:
+                                      - template: Gradle.gitlab-ci.yml
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
     }

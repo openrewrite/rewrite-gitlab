@@ -25,7 +25,7 @@ import static org.openrewrite.yaml.Assertions.yaml;
 class ChangeTemplateTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(new ChangeTemplate("Terraform/Base.gitlab-ci.yml", "OpenTofu/Base.gitlab-ci.yml"));
+        spec.recipe( new ChangeTemplate( "Terraform/Base.gitlab-ci.yml", "OpenTofu/Base.gitlab-ci.yml" ) );
     }
 
     @DocumentExample
@@ -33,17 +33,17 @@ class ChangeTemplateTest implements RewriteTest {
     void updateTemplate() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              include:
-                - template: Terraform/Base.gitlab-ci.yml
-              """,
-            """
-              include:
-                - template: OpenTofu/Base.gitlab-ci.yml
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                include:
+                                  - template: Terraform/Base.gitlab-ci.yml
+                                """,
+                        """
+                                include:
+                                  - template: OpenTofu/Base.gitlab-ci.yml
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 }

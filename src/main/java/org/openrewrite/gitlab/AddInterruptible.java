@@ -46,6 +46,6 @@ public class AddInterruptible extends Recipe {
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return MergeKeyword.job(jobName, "interruptible: true", acceptTheirs).getVisitor();
+        return MergeKeyword.job( jobName, "interruptible: true", acceptTheirs ).getVisitor();
     }
 }

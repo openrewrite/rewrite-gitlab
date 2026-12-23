@@ -38,7 +38,7 @@ public class FindComponent extends Recipe {
 
     @Option(displayName = "Version",
             description = "Version of the component to look for: an exact version such as `0.10.0`, `~latest` or `main`, " +
-                          "or a semver pattern such as `1.x` or `~1`. Matches any version when omitted.",
+                    "or a semver pattern such as `1.x` or `~1`. Matches any version when omitted.",
             example = "1.x",
             required = false)
     @Nullable
@@ -50,12 +50,12 @@ public class FindComponent extends Recipe {
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        ComponentMatcher matcher = new ComponentMatcher(component, version);
+        ComponentMatcher matcher = new ComponentMatcher( component, version );
         return new YamlIsoVisitor<ExecutionContext>() {
             @Override
             public Yaml.Mapping.Entry visitMappingEntry(Yaml.Mapping.Entry entry, ExecutionContext ctx) {
-                Yaml.Mapping.Entry e = super.visitMappingEntry(entry, ctx);
-                return matcher.find(getCursor()) == null ? e : SearchResult.found(e);
+                Yaml.Mapping.Entry e = super.visitMappingEntry( entry, ctx );
+                return matcher.find( getCursor() ) == null ? e : SearchResult.found( e );
             }
         };
     }

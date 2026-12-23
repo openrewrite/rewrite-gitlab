@@ -31,10 +31,10 @@ import static java.util.Comparator.comparingInt;
 /// keyword among existing ones without moving them.
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 class KeywordOrder {
-    static final KeywordOrder GLOBAL = new KeywordOrder(asList(
-            "include", "stages", "variables", "workflow", "default"));
+    static final KeywordOrder GLOBAL = new KeywordOrder( asList(
+            "include", "stages", "variables", "workflow", "default" ) );
 
-    static final KeywordOrder JOB = new KeywordOrder(asList(
+    static final KeywordOrder JOB = new KeywordOrder( asList(
             "<<", "extends", "inherit",
             "stage", "needs", "dependencies",
             "rules", "only", "except", "when", "start_in", "manual_confirmation", "allow_failure",
@@ -42,29 +42,29 @@ class KeywordOrder {
             "parallel", "interruptible", "timeout", "retry",
             "inputs", "variables", "id_tokens", "identity", "secrets", "cache",
             "hooks", "before_script", "script", "run", "after_script",
-            "coverage", "artifacts", "pages", "release", "dast_configuration"));
+            "coverage", "artifacts", "pages", "release", "dast_configuration" ) );
 
     private final List<String> keywords;
 
     int rank(String key) {
-        int index = keywords.indexOf(key);
+        int index = keywords.indexOf( key );
         return index < 0 ? keywords.size() : index;
     }
 
     /// Places a new `key` where [ListUtils#insertInOrder] puts it among the `existing` keys. An unrecognized key, such
     /// as a new job, goes last.
     Placement placement(List<String> existing, String key) {
-        if (existing.isEmpty() || !keywords.contains(key)) {
+        if (existing.isEmpty() || !keywords.contains( key )) {
             return Placement.LAST;
         }
-        List<String> placed = ListUtils.insertInOrder(existing, key, comparingInt(this::rank));
-        int index = placed.indexOf(key);
-        return index == 0 ? new Placement(InsertMode.Before, placed.get(1)) : new Placement(InsertMode.After, placed.get(index - 1));
+        List<String> placed = ListUtils.insertInOrder( existing, key, comparingInt( this::rank ) );
+        int index = placed.indexOf( key );
+        return index == 0 ? new Placement( InsertMode.Before, placed.get( 1 ) ) : new Placement( InsertMode.After, placed.get( index - 1 ) );
     }
 
     @Value
     static class Placement {
-        static final Placement LAST = new Placement(InsertMode.Last, null);
+        static final Placement LAST = new Placement( InsertMode.Last, null );
 
         InsertMode mode;
 

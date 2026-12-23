@@ -31,9 +31,9 @@ import java.util.regex.Pattern;
 /// that satisfies it as a semver selector, such as `1.x` or `~1`. A `null` pattern matches any version.
 public class ComponentMatcher {
     // Paths used to be regular expressions, where `$CI_SERVER_FQDN` had to be written as `\$CI_SERVER_FQDN`
-    private static final Pattern LEGACY_REGEX_ESCAPE = Pattern.compile("\\\\(\\W)");
+    private static final Pattern LEGACY_REGEX_ESCAPE = Pattern.compile( "\\\\(\\W)" );
 
-    private final JsonPathMatcher componentInclude = new JsonPathMatcher("$.include[*].component");
+    private final JsonPathMatcher componentInclude = new JsonPathMatcher( "$.include[*].component" );
 
     private final @Nullable String path;
 
@@ -42,9 +42,9 @@ public class ComponentMatcher {
     private final @Nullable VersionComparator versionComparator;
 
     public ComponentMatcher(@Nullable String path, @Nullable String versionPattern) {
-        this.path = path == null ? null : LEGACY_REGEX_ESCAPE.matcher(path).replaceAll("$1");
+        this.path = path == null ? null : LEGACY_REGEX_ESCAPE.matcher( path ).replaceAll( "$1" );
         this.versionPattern = versionPattern;
-        Validated<VersionComparator> semver = versionPattern == null ? null : Semver.validate(versionPattern, null);
+        Validated<VersionComparator> semver = versionPattern == null ? null : Semver.validate( versionPattern, null );
         this.versionComparator = semver != null && semver.isValid() ? semver.getValue() : null;
     }
 
@@ -54,15 +54,15 @@ public class ComponentMatcher {
 
     /// Returns the include's component reference when the cursor points at a matching `component:` entry.
     public @Nullable ComponentReference find(Cursor cursor) {
-        if (!(cursor.getValue() instanceof Yaml.Mapping.Entry) || !componentInclude.matches(cursor)) {
+        if (!(cursor.getValue() instanceof Yaml.Mapping.Entry) || !componentInclude.matches( cursor )) {
             return null;
         }
         Yaml.Block value = ((Yaml.Mapping.Entry) cursor.getValue()).getValue();
         if (!(value instanceof Yaml.Scalar)) {
             return null;
         }
-        ComponentReference reference = ComponentReference.parse(((Yaml.Scalar) value).getValue());
-        return matches(reference) ? reference : null;
+        ComponentReference reference = ComponentReference.parse( ((Yaml.Scalar) value).getValue() );
+        return matches( reference ) ? reference : null;
     }
 
     /// Returns the include's component reference when the cursor points at an `include` entry mapping with a matching
@@ -72,15 +72,15 @@ public class ComponentMatcher {
             return null;
         }
         for (Yaml.Mapping.Entry entry : ((Yaml.Mapping) cursor.getValue()).getEntries()) {
-            if ("component".equals(entry.getKey().getValue())) {
-                return find(new Cursor(cursor, entry));
+            if ("component".equals( entry.getKey().getValue() )) {
+                return find( new Cursor( cursor, entry ) );
             }
         }
         return null;
     }
 
     public boolean matches(ComponentReference reference) {
-        return (path == null || path.equals(reference.getPath())) && matchesVersion(reference.getVersion());
+        return (path == null || path.equals( reference.getPath() )) && matchesVersion( reference.getVersion() );
     }
 
     private boolean matchesVersion(@Nullable String version) {
@@ -90,7 +90,7 @@ public class ComponentMatcher {
         if (version == null) {
             return false;
         }
-        return versionPattern.equals(version) ||
-               versionComparator != null && versionComparator.isValid(null, version);
+        return versionPattern.equals( version ) ||
+                versionComparator != null && versionComparator.isValid( null, version );
     }
 }

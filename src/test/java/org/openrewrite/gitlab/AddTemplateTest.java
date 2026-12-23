@@ -27,7 +27,7 @@ class AddTemplateTest implements RewriteTest {
 
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(new AddTemplate("Jobs/SAST.gitlab-ci.yml"));
+        spec.recipe( new AddTemplate( "Jobs/SAST.gitlab-ci.yml" ) );
     }
 
     @DocumentExample
@@ -35,18 +35,18 @@ class AddTemplateTest implements RewriteTest {
     void addToExistingList() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              include:
-                - template: Gradle.gitlab-ci.yml
-              """,
-            """
-              include:
-                - template: Gradle.gitlab-ci.yml
-                - template: Jobs/SAST.gitlab-ci.yml
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                include:
+                                  - template: Gradle.gitlab-ci.yml
+                                """,
+                        """
+                                include:
+                                  - template: Gradle.gitlab-ci.yml
+                                  - template: Jobs/SAST.gitlab-ci.yml
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -54,14 +54,14 @@ class AddTemplateTest implements RewriteTest {
     void addNewWhereNoneExist() {
         //language=yaml
         rewriteRun(
-          yaml(
-            "",
-            """
-              include:
-                - template: Jobs/SAST.gitlab-ci.yml
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        "",
+                        """
+                                include:
+                                  - template: Jobs/SAST.gitlab-ci.yml
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -69,20 +69,20 @@ class AddTemplateTest implements RewriteTest {
     void addBeforeTrailingRemote() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              include:
-                - template: Gradle.gitlab-ci.yml
-                - remote: https://example.com/infrastructure.yml
-              """,
-            """
-              include:
-                - template: Gradle.gitlab-ci.yml
-                - template: Jobs/SAST.gitlab-ci.yml
-                - remote: https://example.com/infrastructure.yml
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                include:
+                                  - template: Gradle.gitlab-ci.yml
+                                  - remote: https://example.com/infrastructure.yml
+                                """,
+                        """
+                                include:
+                                  - template: Gradle.gitlab-ci.yml
+                                  - template: Jobs/SAST.gitlab-ci.yml
+                                  - remote: https://example.com/infrastructure.yml
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -90,20 +90,20 @@ class AddTemplateTest implements RewriteTest {
     void addLastWhenRemoteIsFollowedByOtherIncludes() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              include:
-                - remote: https://example.com/infrastructure.yml
-                - template: Gradle.gitlab-ci.yml
-              """,
-            """
-              include:
-                - remote: https://example.com/infrastructure.yml
-                - template: Gradle.gitlab-ci.yml
-                - template: Jobs/SAST.gitlab-ci.yml
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                include:
+                                  - remote: https://example.com/infrastructure.yml
+                                  - template: Gradle.gitlab-ci.yml
+                                """,
+                        """
+                                include:
+                                  - remote: https://example.com/infrastructure.yml
+                                  - template: Gradle.gitlab-ci.yml
+                                  - template: Jobs/SAST.gitlab-ci.yml
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -113,14 +113,14 @@ class AddTemplateTest implements RewriteTest {
         void noopWhenAlreadyPresent() {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  include:
-                    - template: Gradle.gitlab-ci.yml
-                    - template: Jobs/SAST.gitlab-ci.yml
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    yaml(
+                            """
+                                    include:
+                                      - template: Gradle.gitlab-ci.yml
+                                      - template: Jobs/SAST.gitlab-ci.yml
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
     }

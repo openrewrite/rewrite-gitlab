@@ -29,10 +29,10 @@ public class ComponentReference {
     String version;
 
     public static ComponentReference parse(String component) {
-        int at = component.lastIndexOf('@');
+        int at = component.lastIndexOf( '@' );
         return at < 0 ?
-                new ComponentReference(component, null) :
-                new ComponentReference(component.substring(0, at), component.substring(at + 1));
+                new ComponentReference( component, null ) :
+                new ComponentReference( component.substring( 0, at ), component.substring( at + 1 ) );
     }
 
     @Override

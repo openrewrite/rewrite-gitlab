@@ -26,13 +26,13 @@ import static org.openrewrite.yaml.Assertions.yaml;
 class AddWorkflowRulesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(new AddWorkflowRules(
-          """
-          - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-          - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
-            when: never
-          - if: $CI_COMMIT_BRANCH""",
-          null));
+        spec.recipe( new AddWorkflowRules(
+                """
+                        - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+                        - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+                          when: never
+                        - if: $CI_COMMIT_BRANCH""",
+                null ) );
     }
 
     @DocumentExample
@@ -40,19 +40,19 @@ class AddWorkflowRulesTest implements RewriteTest {
     void addWorkflowRules() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              """,
-            """
-              workflow:
-                rules:
-                  - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-                  - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
-                    when: never
-                  - if: $CI_COMMIT_BRANCH
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                """,
+                        """
+                                workflow:
+                                  rules:
+                                    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+                                    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+                                      when: never
+                                    - if: $CI_COMMIT_BRANCH
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -60,29 +60,29 @@ class AddWorkflowRulesTest implements RewriteTest {
     void addBeforeJobs() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              variables:
-                GIT_DEPTH: 10
+                yaml(
+                        """
+                                variables:
+                                  GIT_DEPTH: 10
 
-              build_job:
-                script: make build
-              """,
-            """
-              variables:
-                GIT_DEPTH: 10
-              workflow:
-                rules:
-                  - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-                  - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
-                    when: never
-                  - if: $CI_COMMIT_BRANCH
+                                build_job:
+                                  script: make build
+                                """,
+                        """
+                                variables:
+                                  GIT_DEPTH: 10
+                                workflow:
+                                  rules:
+                                    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+                                    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+                                      when: never
+                                    - if: $CI_COMMIT_BRANCH
 
-              build_job:
-                script: make build
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                                build_job:
+                                  script: make build
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -90,22 +90,22 @@ class AddWorkflowRulesTest implements RewriteTest {
     void mergeIntoExistingWorkflow() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              workflow:
-                name: My Pipeline
-              """,
-            """
-              workflow:
-                name: My Pipeline
-                rules:
-                  - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-                  - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
-                    when: never
-                  - if: $CI_COMMIT_BRANCH
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                workflow:
+                                  name: My Pipeline
+                                """,
+                        """
+                                workflow:
+                                  name: My Pipeline
+                                  rules:
+                                    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+                                    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+                                      when: never
+                                    - if: $CI_COMMIT_BRANCH
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -115,17 +115,17 @@ class AddWorkflowRulesTest implements RewriteTest {
         void noopWhenAlreadyPresent() {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  workflow:
-                    rules:
-                      - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-                      - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
-                        when: never
-                      - if: $CI_COMMIT_BRANCH
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    yaml(
+                            """
+                                    workflow:
+                                      rules:
+                                        - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+                                        - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+                                          when: never
+                                        - if: $CI_COMMIT_BRANCH
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
     }

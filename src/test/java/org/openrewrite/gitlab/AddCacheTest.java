@@ -28,7 +28,7 @@ import static org.openrewrite.yaml.Assertions.yaml;
 class AddCacheTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(new AddCache("$CI_COMMIT_REF_SLUG", List.of(".cache/", "vendor/"), null, null, null));
+        spec.recipe( new AddCache( "$CI_COMMIT_REF_SLUG", List.of( ".cache/", "vendor/" ), null, null, null ) );
     }
 
     @DocumentExample
@@ -36,19 +36,19 @@ class AddCacheTest implements RewriteTest {
     void addCacheToDefault() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              """,
-            """
-              default:
-                cache:
-                  key: $CI_COMMIT_REF_SLUG
-                  paths:
-                    - .cache/
-                    - vendor/
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                """,
+                        """
+                                default:
+                                  cache:
+                                    key: $CI_COMMIT_REF_SLUG
+                                    paths:
+                                      - .cache/
+                                      - vendor/
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -56,21 +56,21 @@ class AddCacheTest implements RewriteTest {
     void addWithPolicy() {
         //language=yaml
         rewriteRun(
-          spec ->
-            spec.recipe(new AddCache("$CI_COMMIT_REF_SLUG", List.of(".cache/"), "pull-push", null, null)),
-          yaml(
-            """
-              """,
-            """
-              default:
-                cache:
-                  key: $CI_COMMIT_REF_SLUG
-                  paths:
-                    - .cache/
-                  policy: pull-push
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                spec ->
+                        spec.recipe( new AddCache( "$CI_COMMIT_REF_SLUG", List.of( ".cache/" ), "pull-push", null, null ) ),
+                yaml(
+                        """
+                                """,
+                        """
+                                default:
+                                  cache:
+                                    key: $CI_COMMIT_REF_SLUG
+                                    paths:
+                                      - .cache/
+                                    policy: pull-push
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -78,23 +78,23 @@ class AddCacheTest implements RewriteTest {
     void addToSpecificJob() {
         //language=yaml
         rewriteRun(
-          spec ->
-            spec.recipe(new AddCache("$CI_COMMIT_REF_SLUG", List.of("node_modules/"), null, "build_job", null)),
-          yaml(
-            """
-              build_job:
-                script: npm install
-              """,
-            """
-              build_job:
-                cache:
-                  key: $CI_COMMIT_REF_SLUG
-                  paths:
-                    - node_modules/
-                script: npm install
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                spec ->
+                        spec.recipe( new AddCache( "$CI_COMMIT_REF_SLUG", List.of( "node_modules/" ), null, "build_job", null ) ),
+                yaml(
+                        """
+                                build_job:
+                                  script: npm install
+                                """,
+                        """
+                                build_job:
+                                  cache:
+                                    key: $CI_COMMIT_REF_SLUG
+                                    paths:
+                                      - node_modules/
+                                  script: npm install
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -102,22 +102,22 @@ class AddCacheTest implements RewriteTest {
     void mergeIntoExistingDefault() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              default:
-                image: ruby:3.0
-              """,
-            """
-              default:
-                image: ruby:3.0
-                cache:
-                  key: $CI_COMMIT_REF_SLUG
-                  paths:
-                    - .cache/
-                    - vendor/
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                default:
+                                  image: ruby:3.0
+                                """,
+                        """
+                                default:
+                                  image: ruby:3.0
+                                  cache:
+                                    key: $CI_COMMIT_REF_SLUG
+                                    paths:
+                                      - .cache/
+                                      - vendor/
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -127,17 +127,17 @@ class AddCacheTest implements RewriteTest {
         void noopWhenAlreadyPresent() {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  default:
-                    cache:
-                      key: $CI_COMMIT_REF_SLUG
-                      paths:
-                        - .cache/
-                        - vendor/
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    yaml(
+                            """
+                                    default:
+                                      cache:
+                                        key: $CI_COMMIT_REF_SLUG
+                                        paths:
+                                          - .cache/
+                                          - vendor/
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
 
@@ -145,15 +145,15 @@ class AddCacheTest implements RewriteTest {
         void noopWhenJobMissing() {
             //language=yaml
             rewriteRun(
-              spec ->
-                spec.recipe(new AddCache("$CI_COMMIT_REF_SLUG", List.of("node_modules/"), null, "buidl", null)),
-              yaml(
-                """
-                  build:
-                    script: make build
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    spec ->
+                            spec.recipe( new AddCache( "$CI_COMMIT_REF_SLUG", List.of( "node_modules/" ), null, "buidl", null ) ),
+                    yaml(
+                            """
+                                    build:
+                                      script: make build
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
     }

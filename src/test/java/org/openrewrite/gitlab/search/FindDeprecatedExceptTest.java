@@ -26,7 +26,7 @@ import static org.openrewrite.yaml.Assertions.yaml;
 class FindDeprecatedExceptTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(new FindDeprecatedExcept());
+        spec.recipe( new FindDeprecatedExcept() );
     }
 
     @DocumentExample
@@ -34,21 +34,21 @@ class FindDeprecatedExceptTest implements RewriteTest {
     void findExcept() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              deploy_job:
-                script: make deploy
-                except:
-                  - tags
-              """,
-            """
-              deploy_job:
-                script: make deploy
-                ~~>except:
-                  - tags
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                deploy_job:
+                                  script: make deploy
+                                  except:
+                                    - tags
+                                """,
+                        """
+                                deploy_job:
+                                  script: make deploy
+                                  ~~>except:
+                                    - tags
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -58,15 +58,15 @@ class FindDeprecatedExceptTest implements RewriteTest {
         void noMatchWhenNotPresent() {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  deploy_job:
-                    script: make deploy
-                    rules:
-                      - if: $CI_COMMIT_TAG
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    yaml(
+                            """
+                                    deploy_job:
+                                      script: make deploy
+                                      rules:
+                                        - if: $CI_COMMIT_TAG
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
     }

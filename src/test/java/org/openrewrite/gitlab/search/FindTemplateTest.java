@@ -26,7 +26,7 @@ import static org.openrewrite.yaml.Assertions.yaml;
 class FindTemplateTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(new FindTemplate("Gradle.gitlab-ci.yml"));
+        spec.recipe( new FindTemplate( "Gradle.gitlab-ci.yml" ) );
     }
 
     @DocumentExample
@@ -34,17 +34,17 @@ class FindTemplateTest implements RewriteTest {
     void exists() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              include:
-                - template: Gradle.gitlab-ci.yml
-              """,
-            """
-              include:
-                - ~~>template: Gradle.gitlab-ci.yml
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                include:
+                                  - template: Gradle.gitlab-ci.yml
+                                """,
+                        """
+                                include:
+                                  - ~~>template: Gradle.gitlab-ci.yml
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -54,13 +54,13 @@ class FindTemplateTest implements RewriteTest {
         void notExists() {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  include:
-                    - template: Jobs/SAST.gitlab-ci.yml
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    yaml(
+                            """
+                                    include:
+                                      - template: Jobs/SAST.gitlab-ci.yml
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
     }

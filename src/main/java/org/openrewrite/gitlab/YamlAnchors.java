@@ -32,41 +32,41 @@ public final class YamlAnchors {
         return new YamlIsoVisitor<Map<UUID, Yaml>>() {
             @Override
             public Yaml.Mapping visitMapping(Yaml.Mapping mapping, Map<UUID, Yaml> resolved) {
-                define(mapping.getAnchor(), mapping);
-                return super.visitMapping(mapping, resolved);
+                define( mapping.getAnchor(), mapping );
+                return super.visitMapping( mapping, resolved );
             }
 
             @Override
             public Yaml.Sequence visitSequence(Yaml.Sequence sequence, Map<UUID, Yaml> resolved) {
-                define(sequence.getAnchor(), sequence);
-                return super.visitSequence(sequence, resolved);
+                define( sequence.getAnchor(), sequence );
+                return super.visitSequence( sequence, resolved );
             }
 
             @Override
             public Yaml.Scalar visitScalar(Yaml.Scalar scalar, Map<UUID, Yaml> resolved) {
-                define(scalar.getAnchor(), scalar);
+                define( scalar.getAnchor(), scalar );
                 return scalar;
             }
 
             @Override
             public Yaml.Alias visitAlias(Yaml.Alias alias, Map<UUID, Yaml> resolved) {
-                Yaml target = anchored.get(alias.getAnchor().getKey());
+                Yaml target = anchored.get( alias.getAnchor().getKey() );
                 if (target != null) {
-                    resolved.put(alias.getId(), target);
+                    resolved.put( alias.getId(), target );
                 }
                 return alias;
             }
 
             private void define(Yaml.@Nullable Anchor anchor, Yaml node) {
                 if (anchor != null) {
-                    anchored.put(anchor.getKey(), node);
+                    anchored.put( anchor.getKey(), node );
                 }
             }
-        }.reduce(document, new HashMap<>());
+        }.reduce( document, new HashMap<>() );
     }
 
     public static Yaml.@Nullable Mapping mergedMapping(Yaml mergeSource, Map<UUID, Yaml> aliases) {
-        Yaml merged = mergeSource instanceof Yaml.Alias ? aliases.get(mergeSource.getId()) : mergeSource;
+        Yaml merged = mergeSource instanceof Yaml.Alias ? aliases.get( mergeSource.getId() ) : mergeSource;
         return merged instanceof Yaml.Mapping ? (Yaml.Mapping) merged : null;
     }
 
@@ -74,19 +74,19 @@ public final class YamlAnchors {
         return new YamlIsoVisitor<Set<String>>() {
             @Override
             public Yaml.Mapping visitMapping(Yaml.Mapping mapping, Set<String> anchors) {
-                add(mapping.getAnchor(), anchors);
-                return super.visitMapping(mapping, anchors);
+                add( mapping.getAnchor(), anchors );
+                return super.visitMapping( mapping, anchors );
             }
 
             @Override
             public Yaml.Sequence visitSequence(Yaml.Sequence sequence, Set<String> anchors) {
-                add(sequence.getAnchor(), anchors);
-                return super.visitSequence(sequence, anchors);
+                add( sequence.getAnchor(), anchors );
+                return super.visitSequence( sequence, anchors );
             }
 
             @Override
             public Yaml.Scalar visitScalar(Yaml.Scalar scalar, Set<String> anchors) {
-                add(scalar.getAnchor(), anchors);
+                add( scalar.getAnchor(), anchors );
                 return scalar;
             }
 
@@ -97,19 +97,19 @@ public final class YamlAnchors {
 
             private void add(Yaml.@Nullable Anchor anchor, Set<String> anchors) {
                 if (anchor != null) {
-                    anchors.add(anchor.getKey());
+                    anchors.add( anchor.getKey() );
                 }
             }
-        }.reduce(tree, new HashSet<>());
+        }.reduce( tree, new HashSet<>() );
     }
 
     static Set<String> aliasesIn(Yaml tree) {
         return new YamlIsoVisitor<Set<String>>() {
             @Override
             public Yaml.Alias visitAlias(Yaml.Alias alias, Set<String> aliases) {
-                aliases.add(alias.getAnchor().getKey());
+                aliases.add( alias.getAnchor().getKey() );
                 return alias;
             }
-        }.reduce(tree, new HashSet<>());
+        }.reduce( tree, new HashSet<>() );
     }
 }

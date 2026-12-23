@@ -24,8 +24,8 @@ import org.openrewrite.Recipe;
 public class GitLabIncludes extends DataTable<GitLabIncludes.Row> {
 
     public GitLabIncludes(Recipe recipe) {
-        super(recipe, "GitLab CI includes",
-                "Components, templates and files included by `.gitlab-ci.yml`.");
+        super( recipe, "GitLab CI includes",
+                "Components, templates and files included by `.gitlab-ci.yml`." );
     }
 
     @Value
@@ -40,7 +40,7 @@ public class GitLabIncludes extends DataTable<GitLabIncludes.Row> {
 
         @Column(displayName = "Reference",
                 description = "The component path without its version, the template name, the remote URL, " +
-                              "the project and file as `project:file`, or the local path.")
+                        "the project and file as `project:file`, or the local path.")
         String reference;
 
         @Column(displayName = "Version",

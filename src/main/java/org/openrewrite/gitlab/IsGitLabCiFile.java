@@ -33,6 +33,6 @@ public class IsGitLabCiFile extends Recipe {
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return new FindSourceFiles(FILE_PATTERN).getVisitor();
+        return new FindSourceFiles( FILE_PATTERN ).getVisitor();
     }
 }

@@ -26,7 +26,7 @@ import static org.openrewrite.yaml.Assertions.yaml;
 class AddArtifactsExpireInTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(new AddArtifactsExpireIn("1 week", null, null));
+        spec.recipe( new AddArtifactsExpireIn( "1 week", null, null ) );
     }
 
     @DocumentExample
@@ -34,16 +34,16 @@ class AddArtifactsExpireInTest implements RewriteTest {
     void addToDefault() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              """,
-            """
-              default:
-                artifacts:
-                  expire_in: 1 week
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                """,
+                        """
+                                default:
+                                  artifacts:
+                                    expire_in: 1 week
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -51,19 +51,19 @@ class AddArtifactsExpireInTest implements RewriteTest {
     void mergeIntoExistingDefault() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              default:
-                image: ruby:3.0
-              """,
-            """
-              default:
-                image: ruby:3.0
-                artifacts:
-                  expire_in: 1 week
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                default:
+                                  image: ruby:3.0
+                                """,
+                        """
+                                default:
+                                  image: ruby:3.0
+                                  artifacts:
+                                    expire_in: 1 week
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -71,26 +71,26 @@ class AddArtifactsExpireInTest implements RewriteTest {
     void addToSpecificJob() {
         //language=yaml
         rewriteRun(
-          spec ->
-            spec.recipe(new AddArtifactsExpireIn("30 days", "build_job", null)),
-          yaml(
-            """
-              build_job:
-                script: make build
-                artifacts:
-                  paths:
-                    - build/
-              """,
-            """
-              build_job:
-                script: make build
-                artifacts:
-                  paths:
-                    - build/
-                  expire_in: 30 days
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                spec ->
+                        spec.recipe( new AddArtifactsExpireIn( "30 days", "build_job", null ) ),
+                yaml(
+                        """
+                                build_job:
+                                  script: make build
+                                  artifacts:
+                                    paths:
+                                      - build/
+                                """,
+                        """
+                                build_job:
+                                  script: make build
+                                  artifacts:
+                                    paths:
+                                      - build/
+                                    expire_in: 30 days
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -100,14 +100,14 @@ class AddArtifactsExpireInTest implements RewriteTest {
         void noopWhenAlreadyPresent() {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  default:
-                    artifacts:
-                      expire_in: 1 week
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    yaml(
+                            """
+                                    default:
+                                      artifacts:
+                                        expire_in: 1 week
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
 
@@ -115,15 +115,15 @@ class AddArtifactsExpireInTest implements RewriteTest {
         void noopWhenJobMissing() {
             //language=yaml
             rewriteRun(
-              spec ->
-                spec.recipe(new AddArtifactsExpireIn("30 days", "buidl", null)),
-              yaml(
-                """
-                  build:
-                    script: make build
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    spec ->
+                            spec.recipe( new AddArtifactsExpireIn( "30 days", "buidl", null ) ),
+                    yaml(
+                            """
+                                    build:
+                                      script: make build
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
     }

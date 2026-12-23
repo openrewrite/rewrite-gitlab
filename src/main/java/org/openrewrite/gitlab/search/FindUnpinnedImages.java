@@ -36,44 +36,44 @@ public class FindUnpinnedImages extends Recipe {
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return Preconditions.check(new IsGitLabCiFile(), new YamlIsoVisitor<ExecutionContext>() {
+        return Preconditions.check( new IsGitLabCiFile(), new YamlIsoVisitor<ExecutionContext>() {
             @Override
             public Yaml.Mapping.Entry visitMappingEntry(Yaml.Mapping.Entry entry, ExecutionContext ctx) {
-                Yaml.Mapping.Entry e = super.visitMappingEntry(entry, ctx);
-                if (ImageKeywords.isImage(getCursor())) {
-                    return e.withValue(markUnpinned(e.getValue()));
+                Yaml.Mapping.Entry e = super.visitMappingEntry( entry, ctx );
+                if (ImageKeywords.isImage( getCursor() )) {
+                    return e.withValue( markUnpinned( e.getValue() ) );
                 }
-                if (ImageKeywords.isServices(getCursor()) && e.getValue() instanceof Yaml.Sequence) {
+                if (ImageKeywords.isServices( getCursor() ) && e.getValue() instanceof Yaml.Sequence) {
                     Yaml.Sequence services = (Yaml.Sequence) e.getValue();
-                    return e.withValue(services.withEntries(ListUtils.map(services.getEntries(),
-                            service -> service.withBlock(markUnpinned(service.getBlock())))));
+                    return e.withValue( services.withEntries( ListUtils.map( services.getEntries(),
+                            service -> service.withBlock( markUnpinned( service.getBlock() ) ) ) ) );
                 }
                 return e;
             }
-        });
+        } );
     }
 
     private static Yaml.Block markUnpinned(Yaml.Block image) {
         if (image instanceof Yaml.Scalar) {
-            return isUnpinned(((Yaml.Scalar) image).getValue()) ? SearchResult.found(image) : image;
+            return isUnpinned( ((Yaml.Scalar) image).getValue() ) ? SearchResult.found( image ) : image;
         }
         if (image instanceof Yaml.Mapping) {
             Yaml.Mapping mapping = (Yaml.Mapping) image;
-            return mapping.withEntries(ListUtils.map(mapping.getEntries(), entry -> "name".equals(entry.getKey().getValue()) ?
-                    entry.withValue(markUnpinned(entry.getValue())) : entry));
+            return mapping.withEntries( ListUtils.map( mapping.getEntries(), entry -> "name".equals( entry.getKey().getValue() ) ?
+                    entry.withValue( markUnpinned( entry.getValue() ) ) : entry ) );
         }
         return image;
     }
 
     private static boolean isUnpinned(String image) {
-        ImageReference reference = ImageReference.parse(image);
+        ImageReference reference = ImageReference.parse( image );
         if (reference.getDigest() != null || reference.getRepository().isEmpty()) {
             return false;
         }
         if (reference.getTag() != null) {
-            return "latest".equals(reference.getTag());
+            return "latest".equals( reference.getTag() );
         }
         // A variable may hold the tag
-        return !reference.getRepository().contains("$");
+        return !reference.getRepository().contains( "$" );
     }
 }

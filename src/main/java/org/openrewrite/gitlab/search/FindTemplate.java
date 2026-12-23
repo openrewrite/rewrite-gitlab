@@ -40,6 +40,6 @@ public class FindTemplate extends Recipe {
 
     @Override
     public List<Recipe> getRecipeList() {
-        return singletonList(new FindKey("$.include[?(@.template =~ '" + template + "(?:@.+)?')].template"));
+        return singletonList( new FindKey( "$.include[?(@.template =~ '" + template + "(?:@.+)?')].template" ) );
     }
 }

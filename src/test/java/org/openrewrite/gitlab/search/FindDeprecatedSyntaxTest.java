@@ -25,8 +25,8 @@ import static org.openrewrite.yaml.Assertions.yaml;
 class FindDeprecatedSyntaxTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipeFromResource("/META-INF/rewrite/deprecated-syntax.yml",
-          "org.openrewrite.gitlab.search.FindDeprecatedSyntax");
+        spec.recipeFromResource( "/META-INF/rewrite/deprecated-syntax.yml",
+                "org.openrewrite.gitlab.search.FindDeprecatedSyntax" );
     }
 
     @DocumentExample
@@ -34,25 +34,25 @@ class FindDeprecatedSyntaxTest implements RewriteTest {
     void findOnlyAndExcept() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              build_job:
-                script: make build
-                only:
-                  - main
-                except:
-                  - tags
-              """,
-            """
-              build_job:
-                script: make build
-                ~~>only:
-                  - main
-                ~~>except:
-                  - tags
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                build_job:
+                                  script: make build
+                                  only:
+                                    - main
+                                  except:
+                                    - tags
+                                """,
+                        """
+                                build_job:
+                                  script: make build
+                                  ~~>only:
+                                    - main
+                                  ~~>except:
+                                    - tags
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 }

@@ -34,74 +34,74 @@ class ChangeImageVisitor extends YamlIsoVisitor<ExecutionContext> {
     private static final String IMAGES = "IMAGES";
 
     // A compact flow mapping such as `{name: x}` is parsed as a scalar
-    private static final Pattern REFERENCE = Pattern.compile("[^\\s{}\\[\\],]+");
+    private static final Pattern REFERENCE = Pattern.compile( "[^\\s{}\\[\\],]+" );
 
     private final UnaryOperator<ImageReference> change;
 
     @Override
     public Yaml.Document visitDocument(Yaml.Document document, ExecutionContext ctx) {
-        Set<UUID> images = new Images(document).reduce(document, new HashSet<>(), getCursor().getParentOrThrow());
-        getCursor().putMessage(IMAGES, images);
-        return super.visitDocument(document, ctx);
+        Set<UUID> images = new Images( document ).reduce( document, new HashSet<>(), getCursor().getParentOrThrow() );
+        getCursor().putMessage( IMAGES, images );
+        return super.visitDocument( document, ctx );
     }
 
     @Override
     public Yaml.Scalar visitScalar(Yaml.Scalar scalar, ExecutionContext ctx) {
-        Yaml.Scalar s = super.visitScalar(scalar, ctx);
-        if (!getCursor().<Set<UUID>>getNearestMessage(IMAGES, emptySet()).contains(s.getId()) ||
-            !REFERENCE.matcher(s.getValue()).matches()) {
+        Yaml.Scalar s = super.visitScalar( scalar, ctx );
+        if (!getCursor().<Set<UUID>>getNearestMessage( IMAGES, emptySet() ).contains( s.getId() ) ||
+                !REFERENCE.matcher( s.getValue() ).matches()) {
             return s;
         }
-        ImageReference reference = ImageReference.parse(s.getValue());
+        ImageReference reference = ImageReference.parse( s.getValue() );
         if (reference.hasVariable()) {
             return s;
         }
-        ImageReference changed = change.apply(reference);
+        ImageReference changed = change.apply( reference );
         // A digest pins the content of the old tag
-        if (!Objects.equals(changed.getTag(), reference.getTag())) {
-            changed = changed.withDigest(null);
+        if (!Objects.equals( changed.getTag(), reference.getTag() )) {
+            changed = changed.withDigest( null );
         }
         String value = changed.toString();
-        return value.equals(s.getValue()) ? s : s.withValue(value);
+        return value.equals( s.getValue() ) ? s : s.withValue( value );
     }
 
     private static class Images extends YamlIsoVisitor<Set<UUID>> {
         private final Map<UUID, Yaml> aliases;
 
         Images(Yaml.Document document) {
-            this.aliases = YamlAnchors.resolveAliases(document);
+            this.aliases = YamlAnchors.resolveAliases( document );
         }
 
         @Override
         public Yaml.Mapping.Entry visitMappingEntry(Yaml.Mapping.Entry entry, Set<UUID> scalars) {
-            if (ImageKeywords.isImage(getCursor())) {
-                image(entry.getValue(), scalars);
-            } else if (ImageKeywords.isServices(getCursor())) {
-                Yaml services = resolve(entry.getValue());
+            if (ImageKeywords.isImage( getCursor() )) {
+                image( entry.getValue(), scalars );
+            } else if (ImageKeywords.isServices( getCursor() )) {
+                Yaml services = resolve( entry.getValue() );
                 if (services instanceof Yaml.Sequence) {
                     for (Yaml.Sequence.Entry service : ((Yaml.Sequence) services).getEntries()) {
-                        image(service.getBlock(), scalars);
+                        image( service.getBlock(), scalars );
                     }
                 }
             }
-            return super.visitMappingEntry(entry, scalars);
+            return super.visitMappingEntry( entry, scalars );
         }
 
         private void image(Yaml.Block image, Set<UUID> scalars) {
-            Yaml resolved = resolve(image);
+            Yaml resolved = resolve( image );
             if (resolved instanceof Yaml.Scalar) {
-                scalars.add(resolved.getId());
+                scalars.add( resolved.getId() );
             } else if (resolved instanceof Yaml.Mapping) {
                 for (Yaml.Mapping.Entry entry : ((Yaml.Mapping) resolved).getEntries()) {
-                    if ("name".equals(entry.getKey().getValue())) {
-                        image(entry.getValue(), scalars);
+                    if ("name".equals( entry.getKey().getValue() )) {
+                        image( entry.getValue(), scalars );
                     }
                 }
             }
         }
 
         private @Nullable Yaml resolve(Yaml.Block block) {
-            return block instanceof Yaml.Alias ? aliases.get(block.getId()) : block;
+            return block instanceof Yaml.Alias ? aliases.get( block.getId() ) : block;
         }
     }
 }

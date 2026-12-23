@@ -31,10 +31,10 @@ class AddComponentTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(
-          new AddComponent(
-            "$CI_SERVER_FQDN/components/opentofu/full-pipeline",
-            "0.10.0",
-            List.of("version: 0.10.0", "opentofu_version: 1.6.1")));
+                new AddComponent(
+                        "$CI_SERVER_FQDN/components/opentofu/full-pipeline",
+                        "0.10.0",
+                        List.of( "version: 0.10.0", "opentofu_version: 1.6.1" ) ) );
     }
 
     @DocumentExample
@@ -42,21 +42,21 @@ class AddComponentTest implements RewriteTest {
     void addToExistingList() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              include:
-                - template: Gradle.gitlab-ci.yml
-              """,
-            """
-              include:
-                - template: Gradle.gitlab-ci.yml
-                - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
-                  inputs:
-                    version: 0.10.0
-                    opentofu_version: 1.6.1
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                include:
+                                  - template: Gradle.gitlab-ci.yml
+                                """,
+                        """
+                                include:
+                                  - template: Gradle.gitlab-ci.yml
+                                  - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
+                                    inputs:
+                                      version: 0.10.0
+                                      opentofu_version: 1.6.1
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -64,17 +64,17 @@ class AddComponentTest implements RewriteTest {
     void addNewWhereNoneExist() {
         //language=yaml
         rewriteRun(
-          yaml(
-            "",
-            """
-              include:
-                - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
-                  inputs:
-                    version: 0.10.0
-                    opentofu_version: 1.6.1
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        "",
+                        """
+                                include:
+                                  - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
+                                    inputs:
+                                      version: 0.10.0
+                                      opentofu_version: 1.6.1
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -82,21 +82,21 @@ class AddComponentTest implements RewriteTest {
     void addWhenOnlyPathPrefixMatches() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              include:
-                - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline-extras@0.10.0
-              """,
-            """
-              include:
-                - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline-extras@0.10.0
-                - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
-                  inputs:
-                    version: 0.10.0
-                    opentofu_version: 1.6.1
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                include:
+                                  - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline-extras@0.10.0
+                                """,
+                        """
+                                include:
+                                  - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline-extras@0.10.0
+                                  - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
+                                    inputs:
+                                      version: 0.10.0
+                                      opentofu_version: 1.6.1
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -105,23 +105,23 @@ class AddComponentTest implements RewriteTest {
     void addWithoutInputs() {
         //language=yaml
         rewriteRun(
-          spec -> spec.recipe(
-            new AddComponent(
-              "$CI_SERVER_FQDN/components/opentofu/full-pipeline",
-              "0.10.0",
-              null)),
-          yaml(
-            """
-              include:
-                - template: Gradle.gitlab-ci.yml
-              """,
-            """
-              include:
-                - template: Gradle.gitlab-ci.yml
-                - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                spec -> spec.recipe(
+                        new AddComponent(
+                                "$CI_SERVER_FQDN/components/opentofu/full-pipeline",
+                                "0.10.0",
+                                null ) ),
+                yaml(
+                        """
+                                include:
+                                  - template: Gradle.gitlab-ci.yml
+                                """,
+                        """
+                                include:
+                                  - template: Gradle.gitlab-ci.yml
+                                  - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -129,28 +129,28 @@ class AddComponentTest implements RewriteTest {
     void addNewIncludeAtTopOfFile() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              variables:
-                GRADLE_OPTS: -Dorg.gradle.daemon=false
+                yaml(
+                        """
+                                variables:
+                                  GRADLE_OPTS: -Dorg.gradle.daemon=false
 
-              build:
-                script: ./gradlew build
-              """,
-            """
-              include:
-                - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
-                  inputs:
-                    version: 0.10.0
-                    opentofu_version: 1.6.1
-              variables:
-                GRADLE_OPTS: -Dorg.gradle.daemon=false
+                                build:
+                                  script: ./gradlew build
+                                """,
+                        """
+                                include:
+                                  - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
+                                    inputs:
+                                      version: 0.10.0
+                                      opentofu_version: 1.6.1
+                                variables:
+                                  GRADLE_OPTS: -Dorg.gradle.daemon=false
 
-              build:
-                script: ./gradlew build
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                                build:
+                                  script: ./gradlew build
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -158,28 +158,28 @@ class AddComponentTest implements RewriteTest {
     void addNewIncludeBelowFileHeader() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              # yaml-language-server: $schema=https://gitlab.com/gitlab-org/gitlab/-/raw/master/app/assets/javascripts/editor/schema/ci.json
+                yaml(
+                        """
+                                # yaml-language-server: $schema=https://gitlab.com/gitlab-org/gitlab/-/raw/master/app/assets/javascripts/editor/schema/ci.json
 
-              # Build the project
-              build:
-                script: ./gradlew build
-              """,
-            """
-              # yaml-language-server: $schema=https://gitlab.com/gitlab-org/gitlab/-/raw/master/app/assets/javascripts/editor/schema/ci.json
+                                # Build the project
+                                build:
+                                  script: ./gradlew build
+                                """,
+                        """
+                                # yaml-language-server: $schema=https://gitlab.com/gitlab-org/gitlab/-/raw/master/app/assets/javascripts/editor/schema/ci.json
 
-              include:
-                - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
-                  inputs:
-                    version: 0.10.0
-                    opentofu_version: 1.6.1
-              # Build the project
-              build:
-                script: ./gradlew build
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                                include:
+                                  - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
+                                    inputs:
+                                      version: 0.10.0
+                                      opentofu_version: 1.6.1
+                                # Build the project
+                                build:
+                                  script: ./gradlew build
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -187,32 +187,32 @@ class AddComponentTest implements RewriteTest {
     void leaveSpecHeaderUntouched() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              spec:
-                inputs:
-                  stage:
-                    default: test
-              ---
-              build:
-                script: ./gradlew build
-              """,
-            """
-              spec:
-                inputs:
-                  stage:
-                    default: test
-              ---
-              include:
-                - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
-                  inputs:
-                    version: 0.10.0
-                    opentofu_version: 1.6.1
-              build:
-                script: ./gradlew build
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                spec:
+                                  inputs:
+                                    stage:
+                                      default: test
+                                ---
+                                build:
+                                  script: ./gradlew build
+                                """,
+                        """
+                                spec:
+                                  inputs:
+                                    stage:
+                                      default: test
+                                ---
+                                include:
+                                  - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
+                                    inputs:
+                                      version: 0.10.0
+                                      opentofu_version: 1.6.1
+                                build:
+                                  script: ./gradlew build
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -220,21 +220,21 @@ class AddComponentTest implements RewriteTest {
     void addToListOfFileNames() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              include:
-                - build.yml
-              """,
-            """
-              include:
-                - build.yml
-                - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
-                  inputs:
-                    version: 0.10.0
-                    opentofu_version: 1.6.1
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                include:
+                                  - build.yml
+                                """,
+                        """
+                                include:
+                                  - build.yml
+                                  - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
+                                    inputs:
+                                      version: 0.10.0
+                                      opentofu_version: 1.6.1
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -242,23 +242,23 @@ class AddComponentTest implements RewriteTest {
     void addBeforeTrailingRemote() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              include:
-                - local: .defaults.yml
-                - remote: https://example.com/infrastructure.yml
-              """,
-            """
-              include:
-                - local: .defaults.yml
-                - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
-                  inputs:
-                    version: 0.10.0
-                    opentofu_version: 1.6.1
-                - remote: https://example.com/infrastructure.yml
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                include:
+                                  - local: .defaults.yml
+                                  - remote: https://example.com/infrastructure.yml
+                                """,
+                        """
+                                include:
+                                  - local: .defaults.yml
+                                  - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
+                                    inputs:
+                                      version: 0.10.0
+                                      opentofu_version: 1.6.1
+                                  - remote: https://example.com/infrastructure.yml
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -266,29 +266,29 @@ class AddComponentTest implements RewriteTest {
     void addBeforeMultipleTrailingRemotes() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              include:
-                - local: .defaults.yml
-                - remote: https://example.com/network.yml
-                - remote: https://example.com/infrastructure.yml
-              build:
-                script: ./gradlew build
-              """,
-            """
-              include:
-                - local: .defaults.yml
-                - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
-                  inputs:
-                    version: 0.10.0
-                    opentofu_version: 1.6.1
-                - remote: https://example.com/network.yml
-                - remote: https://example.com/infrastructure.yml
-              build:
-                script: ./gradlew build
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                include:
+                                  - local: .defaults.yml
+                                  - remote: https://example.com/network.yml
+                                  - remote: https://example.com/infrastructure.yml
+                                build:
+                                  script: ./gradlew build
+                                """,
+                        """
+                                include:
+                                  - local: .defaults.yml
+                                  - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
+                                    inputs:
+                                      version: 0.10.0
+                                      opentofu_version: 1.6.1
+                                  - remote: https://example.com/network.yml
+                                  - remote: https://example.com/infrastructure.yml
+                                build:
+                                  script: ./gradlew build
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -296,27 +296,27 @@ class AddComponentTest implements RewriteTest {
     void addBeforeRemoteWithRules() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              include:
-                - local: .defaults.yml
-                - rules:
-                    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-                  remote: https://example.com/infrastructure.yml
-              """,
-            """
-              include:
-                - local: .defaults.yml
-                - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
-                  inputs:
-                    version: 0.10.0
-                    opentofu_version: 1.6.1
-                - rules:
-                    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-                  remote: https://example.com/infrastructure.yml
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                include:
+                                  - local: .defaults.yml
+                                  - rules:
+                                      - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+                                    remote: https://example.com/infrastructure.yml
+                                """,
+                        """
+                                include:
+                                  - local: .defaults.yml
+                                  - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
+                                    inputs:
+                                      version: 0.10.0
+                                      opentofu_version: 1.6.1
+                                  - rules:
+                                      - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+                                    remote: https://example.com/infrastructure.yml
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -324,21 +324,21 @@ class AddComponentTest implements RewriteTest {
     void addBeforeOnlyRemotes() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              include:
-                - remote: https://example.com/infrastructure.yml
-              """,
-            """
-              include:
-                - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
-                  inputs:
-                    version: 0.10.0
-                    opentofu_version: 1.6.1
-                - remote: https://example.com/infrastructure.yml
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                include:
+                                  - remote: https://example.com/infrastructure.yml
+                                """,
+                        """
+                                include:
+                                  - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
+                                    inputs:
+                                      version: 0.10.0
+                                      opentofu_version: 1.6.1
+                                  - remote: https://example.com/infrastructure.yml
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -346,23 +346,23 @@ class AddComponentTest implements RewriteTest {
     void addLastWhenRemoteIsFollowedByOtherIncludes() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              include:
-                - remote: https://example.com/infrastructure.yml
-                - local: .defaults.yml
-              """,
-            """
-              include:
-                - remote: https://example.com/infrastructure.yml
-                - local: .defaults.yml
-                - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
-                  inputs:
-                    version: 0.10.0
-                    opentofu_version: 1.6.1
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                include:
+                                  - remote: https://example.com/infrastructure.yml
+                                  - local: .defaults.yml
+                                """,
+                        """
+                                include:
+                                  - remote: https://example.com/infrastructure.yml
+                                  - local: .defaults.yml
+                                  - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
+                                    inputs:
+                                      version: 0.10.0
+                                      opentofu_version: 1.6.1
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -370,23 +370,23 @@ class AddComponentTest implements RewriteTest {
     void addBeforeTrailingRemoteUrl() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              include:
-                - build.yml
-                - https://example.com/infrastructure.yml
-              """,
-            """
-              include:
-                - build.yml
-                - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
-                  inputs:
-                    version: 0.10.0
-                    opentofu_version: 1.6.1
-                - https://example.com/infrastructure.yml
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                include:
+                                  - build.yml
+                                  - https://example.com/infrastructure.yml
+                                """,
+                        """
+                                include:
+                                  - build.yml
+                                  - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
+                                    inputs:
+                                      version: 0.10.0
+                                      opentofu_version: 1.6.1
+                                  - https://example.com/infrastructure.yml
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -396,17 +396,17 @@ class AddComponentTest implements RewriteTest {
         void noopWhenAlreadyPresent() {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  include:
-                    - template: Gradle.gitlab-ci.yml
-                    - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
-                      inputs:
-                        version: 0.10.0
-                        opentofu_version: 1.6.1
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    yaml(
+                            """
+                                    include:
+                                      - template: Gradle.gitlab-ci.yml
+                                      - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.10.0
+                                        inputs:
+                                          version: 0.10.0
+                                          opentofu_version: 1.6.1
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
 
@@ -414,16 +414,16 @@ class AddComponentTest implements RewriteTest {
         void noopWhenOtherVersionPresent() {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  include:
-                    - template: Gradle.gitlab-ci.yml
-                    - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.9.0
-                      inputs:
-                        version: 0.9.0
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    yaml(
+                            """
+                                    include:
+                                      - template: Gradle.gitlab-ci.yml
+                                      - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.9.0
+                                        inputs:
+                                          version: 0.9.0
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
 
@@ -431,14 +431,14 @@ class AddComponentTest implements RewriteTest {
         void noopWhenOtherVersionPresentBeforeTrailingRemote() {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  include:
-                    - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.9.0
-                    - remote: https://example.com/infrastructure.yml
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    yaml(
+                            """
+                                    include:
+                                      - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@0.9.0
+                                      - remote: https://example.com/infrastructure.yml
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
     }

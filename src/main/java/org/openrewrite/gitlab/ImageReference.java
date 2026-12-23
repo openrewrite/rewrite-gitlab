@@ -33,30 +33,30 @@ public class ImageReference {
     String digest;
 
     public static ImageReference parse(String image) {
-        int lastSlash = image.lastIndexOf('/');
+        int lastSlash = image.lastIndexOf( '/' );
         String digest = null;
         String rest = image;
-        int at = image.indexOf('@', lastSlash + 1);
+        int at = image.indexOf( '@', lastSlash + 1 );
         if (at >= 0) {
-            digest = image.substring(at + 1);
-            rest = image.substring(0, at);
+            digest = image.substring( at + 1 );
+            rest = image.substring( 0, at );
         }
-        int colon = rest.lastIndexOf(':');
+        int colon = rest.lastIndexOf( ':' );
         return colon > lastSlash ?
-                new ImageReference(rest.substring(0, colon), rest.substring(colon + 1), digest) :
-                new ImageReference(rest, null, digest);
+                new ImageReference( rest.substring( 0, colon ), rest.substring( colon + 1 ), digest ) :
+                new ImageReference( rest, null, digest );
     }
 
     /// The last path segment of the name, e.g. `eclipse-temurin` for `registry.example.com/library/eclipse-temurin`.
     public String getRepository() {
-        return name.substring(name.lastIndexOf('/') + 1);
+        return name.substring( name.lastIndexOf( '/' ) + 1 );
     }
 
     /// Whether a variable may hold part of the repository, tag or digest, so that they can't be read literally.
     public boolean hasVariable() {
-        return getRepository().contains("$") ||
-               tag != null && tag.contains("$") ||
-               digest != null && digest.contains("$");
+        return getRepository().contains( "$" ) ||
+                tag != null && tag.contains( "$" ) ||
+                digest != null && digest.contains( "$" );
     }
 
     @Override

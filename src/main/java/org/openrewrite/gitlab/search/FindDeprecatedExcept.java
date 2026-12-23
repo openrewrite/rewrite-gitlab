@@ -35,6 +35,6 @@ public class FindDeprecatedExcept extends Recipe {
 
     @Override
     public List<Recipe> getRecipeList() {
-        return singletonList(new FindKey("$..except"));
+        return singletonList( new FindKey( "$..except" ) );
     }
 }

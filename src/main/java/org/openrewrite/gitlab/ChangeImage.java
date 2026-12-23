@@ -27,8 +27,8 @@ public class ChangeImage extends Recipe {
 
     @Option(displayName = "Old image name",
             description = "The name of the image to match, without tag or digest. Supports glob patterns, " +
-                          "where `*` also matches `/`, so `*/eclipse-temurin` matches the image under any registry " +
-                          "prefix, but not a bare `eclipse-temurin`.",
+                    "where `*` also matches `/`, so `*/eclipse-temurin` matches the image under any registry " +
+                    "prefix, but not a bare `eclipse-temurin`.",
             example = "eclipse-temurin")
     String oldImageName;
 
@@ -59,29 +59,29 @@ public class ChangeImage extends Recipe {
 
     @Override
     public Validated<Object> validate() {
-        return super.validate().and(Validated.test("newImageName", "A new image name or new tag is required.",
-                newImageName, name -> name != null || newTag != null));
+        return super.validate().and( Validated.test( "newImageName", "A new image name or new tag is required.",
+                newImageName, name -> name != null || newTag != null ) );
     }
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return Preconditions.check(new IsGitLabCiFile(), new ChangeImageVisitor(reference -> {
-            if (!matches(reference)) {
+        return Preconditions.check( new IsGitLabCiFile(), new ChangeImageVisitor( reference -> {
+            if (!matches( reference )) {
                 return reference;
             }
             ImageReference changed = reference;
             if (newImageName != null) {
-                changed = changed.withName(newImageName);
+                changed = changed.withName( newImageName );
             }
             if (newTag != null) {
-                changed = changed.withTag(newTag);
+                changed = changed.withTag( newTag );
             }
             return changed;
-        }));
+        } ) );
     }
 
     private boolean matches(ImageReference reference) {
-        if (!StringUtils.matchesGlob(reference.getName(), oldImageName)) {
+        if (!StringUtils.matchesGlob( reference.getName(), oldImageName )) {
             return false;
         }
         if (oldTag == null) {
@@ -89,6 +89,6 @@ public class ChangeImage extends Recipe {
         }
         // Without a tag or digest an image is pulled by its `latest` tag
         String tag = reference.getTag() == null && reference.getDigest() == null ? "latest" : reference.getTag();
-        return tag != null && StringUtils.matchesGlob(tag, oldTag);
+        return tag != null && StringUtils.matchesGlob( tag, oldTag );
     }
 }

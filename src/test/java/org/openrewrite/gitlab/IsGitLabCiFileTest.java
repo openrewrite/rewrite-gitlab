@@ -28,29 +28,29 @@ import static org.openrewrite.yaml.Assertions.yaml;
 class IsGitLabCiFileTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(new IsGitLabCiFile());
+        spec.recipe( new IsGitLabCiFile() );
     }
 
     @ParameterizedTest
     @ValueSource(strings = {
-      ".gitlab-ci.yml",
-      "my/path/.gitlab-ci.yml"
+            ".gitlab-ci.yml",
+            "my/path/.gitlab-ci.yml"
     })
     void detectGitLabCiFile(String path) {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              stages:
-                - build
-              """,
-            """
-              stages:
-                - build
-              """,
-            source -> source.path(path)
-              .afterRecipe(docs -> assertThat(docs.getMarkers().findFirst(SearchResult.class)).isPresent())
-          )
+                yaml(
+                        """
+                                stages:
+                                  - build
+                                """,
+                        """
+                                stages:
+                                  - build
+                                """,
+                        source -> source.path( path )
+                                .afterRecipe( docs -> assertThat( docs.getMarkers().findFirst( SearchResult.class ) ).isPresent() )
+                )
         );
     }
 
@@ -58,21 +58,21 @@ class IsGitLabCiFileTest implements RewriteTest {
     class NoChange {
         @ParameterizedTest
         @ValueSource(strings = {
-          ".gitlab-ci.yaml",
-          "gitlab-ci.yml",
-          "build.gitlab-ci.yml",
-          ".gitlab-ci/build.yml"
+                ".gitlab-ci.yaml",
+                "gitlab-ci.yml",
+                "build.gitlab-ci.yml",
+                ".gitlab-ci/build.yml"
         })
         void otherFile(String path) {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  stages:
-                    - build
-                  """,
-                source -> source.path(path)
-              )
+                    yaml(
+                            """
+                                    stages:
+                                      - build
+                                    """,
+                            source -> source.path( path )
+                    )
             );
         }
     }
