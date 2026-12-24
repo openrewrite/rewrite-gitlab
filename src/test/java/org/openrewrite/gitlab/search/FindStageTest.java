@@ -100,7 +100,7 @@ class FindStageTest implements RewriteTest {
         void leaveFileWithoutStageUntouched() {
             //language=yaml
             rewriteRun(
-              spec -> addSecurityAfterTest(spec),
+              this::addSecurityAfterTest,
               yaml(
                 """
                   stages:
@@ -116,7 +116,7 @@ class FindStageTest implements RewriteTest {
         void addAfterStage() {
             //language=yaml
             rewriteRun(
-              spec -> addSecurityAfterTest(spec),
+              this::addSecurityAfterTest,
               yaml(
                 """
                   stages:
