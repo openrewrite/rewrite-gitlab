@@ -100,15 +100,15 @@ class FindStageTest implements RewriteTest {
         void leaveFileWithoutStageUntouched() {
             //language=yaml
             rewriteRun(
-                    spec -> addSecurityAfterTest( spec ),
-                    yaml(
-                            """
-                                    stages:
-                                      - build
-                                      - test-e2e
-                                    """,
-                            source -> source.path( ".gitlab-ci.yml" )
-                    )
+              this::addSecurityAfterTest,
+              yaml(
+                """
+                  stages:
+                    - build
+                    - test-e2e
+                  """,
+                source -> source.path(".gitlab-ci.yml")
+              )
             );
         }
 
@@ -116,23 +116,23 @@ class FindStageTest implements RewriteTest {
         void addAfterStage() {
             //language=yaml
             rewriteRun(
-                    spec -> addSecurityAfterTest( spec ),
-                    yaml(
-                            """
-                                    stages:
-                                      - build
-                                      - test
-                                      - deploy
-                                    """,
-                            """
-                                    stages:
-                                      - build
-                                      - test
-                                      - security
-                                      - deploy
-                                    """,
-                            source -> source.path( ".gitlab-ci.yml" )
-                    )
+              this::addSecurityAfterTest,
+              yaml(
+                """
+                  stages:
+                    - build
+                    - test
+                    - deploy
+                  """,
+                """
+                  stages:
+                    - build
+                    - test
+                    - security
+                    - deploy
+                  """,
+                source -> source.path(".gitlab-ci.yml")
+              )
             );
         }
 
