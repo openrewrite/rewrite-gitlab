@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
 @EqualsAndHashCode(callSuper = false)
 @Value
 public class UpgradeJavaVersion extends Recipe {
-    private static final Pattern MAJOR = Pattern.compile("\\d{1,3}");
+    private static final Pattern MAJOR = Pattern.compile( "\\d{1,3}" );
 
     @Option(displayName = "Java version",
             description = "The Java major version to upgrade to.",
@@ -38,16 +38,16 @@ public class UpgradeJavaVersion extends Recipe {
     String displayName = "Upgrade Java version in GitLab CI";
 
     String description = "Upgrade the `java_version` component input in `.gitlab-ci.yml`. The Java version of " +
-                         "container images is upgraded by `org.openrewrite.java.migrate.UpgradeJavaVersion` " +
-                         "of rewrite-migrate-java, alongside that of other CI configurations and build files.";
+            "container images is upgraded by `org.openrewrite.java.migrate.UpgradeJavaVersion` " +
+            "of rewrite-migrate-java, alongside that of other CI configurations and build files.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return new ChangeComponentInput(null, null, "java_version", null, String.valueOf(version))
-                .getVisitor(this::isLowerMajor);
+        return new ChangeComponentInput( null, null, "java_version", null, String.valueOf( version ) )
+                .getVisitor( this::isLowerMajor );
     }
 
     private boolean isLowerMajor(Yaml.Scalar javaVersion) {
-        return MAJOR.matcher(javaVersion.getValue()).matches() && Integer.parseInt(javaVersion.getValue()) < version;
+        return MAJOR.matcher( javaVersion.getValue() ).matches() && Integer.parseInt( javaVersion.getValue() ) < version;
     }
 }

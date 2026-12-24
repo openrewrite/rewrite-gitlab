@@ -27,8 +27,8 @@ class MigrateTerraformTemplateToOpenTofuComponentTest implements RewriteTest {
 
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipeFromResource("/META-INF/rewrite/opentofu.yml",
-          "org.openrewrite.gitlab.MigrateTerraformTemplateToOpenTofuComponent");
+        spec.recipeFromResource( "/META-INF/rewrite/opentofu.yml",
+                "org.openrewrite.gitlab.MigrateTerraformTemplateToOpenTofuComponent" );
     }
 
     @DocumentExample
@@ -37,19 +37,19 @@ class MigrateTerraformTemplateToOpenTofuComponentTest implements RewriteTest {
     void migrateTerraformTemplateToOpenTofuComponent() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              include:
-                - template: Terraform/Base.latest.gitlab-ci.yml
-              """,
-            """
-              include:
-                - component: $CI_SERVER_FQDN/components/opentofu/job-templates@~latest
-                  inputs:
-                    opentofu_version: 1.11.6
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                include:
+                                  - template: Terraform/Base.latest.gitlab-ci.yml
+                                """,
+                        """
+                                include:
+                                  - component: $CI_SERVER_FQDN/components/opentofu/job-templates@~latest
+                                    inputs:
+                                      opentofu_version: 1.11.6
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 }

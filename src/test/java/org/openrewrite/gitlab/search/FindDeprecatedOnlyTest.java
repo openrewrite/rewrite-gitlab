@@ -26,7 +26,7 @@ import static org.openrewrite.yaml.Assertions.yaml;
 class FindDeprecatedOnlyTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(new FindDeprecatedOnly());
+        spec.recipe( new FindDeprecatedOnly() );
     }
 
     @DocumentExample
@@ -34,21 +34,21 @@ class FindDeprecatedOnlyTest implements RewriteTest {
     void findOnly() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              build_job:
-                script: make build
-                only:
-                  - main
-              """,
-            """
-              build_job:
-                script: make build
-                ~~>only:
-                  - main
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                build_job:
+                                  script: make build
+                                  only:
+                                    - main
+                                """,
+                        """
+                                build_job:
+                                  script: make build
+                                  ~~>only:
+                                    - main
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -58,15 +58,15 @@ class FindDeprecatedOnlyTest implements RewriteTest {
         void noMatchWhenNotPresent() {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  build_job:
-                    script: make build
-                    rules:
-                      - if: $CI_COMMIT_BRANCH == "main"
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    yaml(
+                            """
+                                    build_job:
+                                      script: make build
+                                      rules:
+                                        - if: $CI_COMMIT_BRANCH == "main"
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
     }

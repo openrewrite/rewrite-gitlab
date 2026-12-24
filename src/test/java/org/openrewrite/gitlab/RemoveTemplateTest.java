@@ -25,7 +25,7 @@ import static org.openrewrite.yaml.Assertions.yaml;
 class RemoveTemplateTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(new RemoveTemplate("Terraform/Base.gitlab-ci.yml"));
+        spec.recipe( new RemoveTemplate( "Terraform/Base.gitlab-ci.yml" ) );
     }
 
     @DocumentExample
@@ -33,18 +33,18 @@ class RemoveTemplateTest implements RewriteTest {
     void removeTemplate() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              include:
-                - template: Terraform/Base.gitlab-ci.yml
-                - template: OpenTofu/Base.gitlab-ci.yml
-              """,
-            """
-              include:
-                - template: OpenTofu/Base.gitlab-ci.yml
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                include:
+                                  - template: Terraform/Base.gitlab-ci.yml
+                                  - template: OpenTofu/Base.gitlab-ci.yml
+                                """,
+                        """
+                                include:
+                                  - template: OpenTofu/Base.gitlab-ci.yml
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 }

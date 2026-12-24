@@ -28,7 +28,7 @@ import org.openrewrite.yaml.tree.Yaml;
 @EqualsAndHashCode(callSuper = false)
 @Value
 public class FindStage extends Recipe {
-    private static final JsonPathMatcher STAGES = new JsonPathMatcher("$.stages");
+    private static final JsonPathMatcher STAGES = new JsonPathMatcher( "$.stages" );
 
     @Option(displayName = "Stage",
             description = "The exact name of the stage to look for.",
@@ -41,21 +41,21 @@ public class FindStage extends Recipe {
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return Preconditions.check(new IsGitLabCiFile(), new YamlIsoVisitor<ExecutionContext>() {
+        return Preconditions.check( new IsGitLabCiFile(), new YamlIsoVisitor<ExecutionContext>() {
             @Override
             public Yaml.Mapping.Entry visitMappingEntry(Yaml.Mapping.Entry entry, ExecutionContext ctx) {
-                Yaml.Mapping.Entry e = super.visitMappingEntry(entry, ctx);
-                if (e.getValue() instanceof Yaml.Sequence && STAGES.matches(getCursor())) {
+                Yaml.Mapping.Entry e = super.visitMappingEntry( entry, ctx );
+                if (e.getValue() instanceof Yaml.Sequence && STAGES.matches( getCursor() )) {
                     Yaml.Sequence stages = (Yaml.Sequence) e.getValue();
-                    return e.withValue(stages.withEntries(ListUtils.map(stages.getEntries(), it ->
-                            isStage(it.getBlock()) ? it.withBlock(SearchResult.found(it.getBlock())) : it)));
+                    return e.withValue( stages.withEntries( ListUtils.map( stages.getEntries(), it ->
+                            isStage( it.getBlock() ) ? it.withBlock( SearchResult.found( it.getBlock() ) ) : it ) ) );
                 }
                 return e;
             }
 
             private boolean isStage(Yaml.Block block) {
-                return block instanceof Yaml.Scalar && stage.equals(((Yaml.Scalar) block).getValue());
+                return block instanceof Yaml.Scalar && stage.equals( ((Yaml.Scalar) block).getValue() );
             }
-        });
+        } );
     }
 }

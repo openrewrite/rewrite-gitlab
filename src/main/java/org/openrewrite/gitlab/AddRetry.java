@@ -61,13 +61,13 @@ public class AddRetry extends Recipe {
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         StringBuilder snippet = new StringBuilder();
-        snippet.append("retry:\n  max: ").append(max);
+        snippet.append( "retry:\n  max: " ).append( max );
         if (when != null && !when.isEmpty()) {
-            snippet.append("\n  when:\n");
+            snippet.append( "\n  when:\n" );
             for (String w : when) {
-                snippet.append("    - ").append(w).append("\n");
+                snippet.append( "    - " ).append( w ).append( "\n" );
             }
         }
-        return MergeKeyword.job(jobName, snippet.toString(), acceptTheirs).getVisitor();
+        return MergeKeyword.job( jobName, snippet.toString(), acceptTheirs ).getVisitor();
     }
 }

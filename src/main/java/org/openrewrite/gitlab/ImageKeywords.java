@@ -25,24 +25,24 @@ import static java.util.Arrays.asList;
 
 /// Recognizes the `image:` and `services:` keywords of `.gitlab-ci.yml` at the global level, in `default` and in jobs.
 public final class ImageKeywords {
-    private static final Set<String> NON_JOB_KEYWORDS = new HashSet<>(asList(
-            "include", "stages", "variables", "workflow", "spec"));
+    private static final Set<String> NON_JOB_KEYWORDS = new HashSet<>( asList(
+            "include", "stages", "variables", "workflow", "spec" ) );
 
     private ImageKeywords() {
     }
 
     public static boolean isImage(Cursor entry) {
-        return isKeyword(entry, "image");
+        return isKeyword( entry, "image" );
     }
 
     public static boolean isServices(Cursor entry) {
-        return isKeyword(entry, "services");
+        return isKeyword( entry, "services" );
     }
 
     private static boolean isKeyword(Cursor entry, String keyword) {
         return entry.getValue() instanceof Yaml.Mapping.Entry &&
-               keyword.equals(((Yaml.Mapping.Entry) entry.getValue()).getKey().getValue()) &&
-               atGlobalOrJobLevel(entry);
+                keyword.equals( ((Yaml.Mapping.Entry) entry.getValue()).getKey().getValue() ) &&
+                atGlobalOrJobLevel( entry );
     }
 
     private static boolean atGlobalOrJobLevel(Cursor entry) {
@@ -52,7 +52,7 @@ public final class ImageKeywords {
             return true;
         }
         return parent.getValue() instanceof Yaml.Mapping.Entry &&
-               !NON_JOB_KEYWORDS.contains(((Yaml.Mapping.Entry) parent.getValue()).getKey().getValue()) &&
-               parent.getParentTreeCursor().getParentTreeCursor().getValue() instanceof Yaml.Document;
+                !NON_JOB_KEYWORDS.contains( ((Yaml.Mapping.Entry) parent.getValue()).getKey().getValue() ) &&
+                parent.getParentTreeCursor().getParentTreeCursor().getValue() instanceof Yaml.Document;
     }
 }

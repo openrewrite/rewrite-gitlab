@@ -41,7 +41,7 @@ public class AddComponentInput extends Recipe {
 
     @Option(displayName = "Version",
             description = "Version of the component to match: an exact version such as `0.10.0`, `~latest` or `main`, " +
-                          "or a semver pattern such as `1.x` or `~1`. Matches any version when omitted.",
+                    "or a semver pattern such as `1.x` or `~1`. Matches any version when omitted.",
             example = "1.x",
             required = false)
     @Nullable
@@ -63,72 +63,72 @@ public class AddComponentInput extends Recipe {
 
     @Override
     public Validated<Object> validate() {
-        return super.validate().and(Validated.test("value", "Must be a single YAML value.",
-                value, v -> parseInputs() != null));
+        return super.validate().and( Validated.test( "value", "Must be a single YAML value.",
+                value, v -> parseInputs() != null ) );
     }
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        ComponentMatcher matcher = new ComponentMatcher(component, version);
-        return Preconditions.check(new IsGitLabCiFile(), new YamlVisitor<ExecutionContext>() {
+        ComponentMatcher matcher = new ComponentMatcher( component, version );
+        return Preconditions.check( new IsGitLabCiFile(), new YamlVisitor<ExecutionContext>() {
             @Override
             public Yaml visitDocuments(Yaml.Documents documents, ExecutionContext ctx) {
                 Yaml.Documents d = documents;
-                for (Yaml.Mapping include : includesMissingInput(documents, matcher)) {
+                for (Yaml.Mapping include : includesMissingInput( documents, matcher )) {
                     Yaml.Mapping incoming = parseInputs();
                     if (incoming == null) {
                         return documents;
                     }
-                    d = (Yaml.Documents) new MergeYamlVisitor<>(include, incoming, true, null, null, null)
-                            .visitNonNull(d, ctx);
+                    d = (Yaml.Documents) new MergeYamlVisitor<>( include, incoming, true, null, null, null )
+                            .visitNonNull( d, ctx );
                 }
                 return d;
             }
-        });
+        } );
     }
 
     private List<Yaml.Mapping> includesMissingInput(Yaml.Documents documents, ComponentMatcher matcher) {
-        Set<String> aliases = YamlAnchors.aliasesIn(documents);
+        Set<String> aliases = YamlAnchors.aliasesIn( documents );
         return new YamlIsoVisitor<List<Yaml.Mapping>>() {
             @Override
             public Yaml.Mapping visitMapping(Yaml.Mapping mapping, List<Yaml.Mapping> missing) {
-                if (matcher.findInclude(getCursor()) != null && isMissingInput(mapping, aliases)) {
-                    missing.add(mapping);
+                if (matcher.findInclude( getCursor() ) != null && isMissingInput( mapping, aliases )) {
+                    missing.add( mapping );
                 }
-                return super.visitMapping(mapping, missing);
+                return super.visitMapping( mapping, missing );
             }
-        }.reduce(documents, new ArrayList<>());
+        }.reduce( documents, new ArrayList<>() );
     }
 
     // Inputs may already be set through a merge key, and an own `inputs:` would replace the merged ones
     private boolean isMissingInput(Yaml.Mapping include, Set<String> aliases) {
-        if (ComponentInputs.find(include, ComponentInputs.INPUTS) == null) {
-            return ComponentInputs.find(include, MERGE_KEY) == null;
+        if (ComponentInputs.find( include, ComponentInputs.INPUTS ) == null) {
+            return ComponentInputs.find( include, MERGE_KEY ) == null;
         }
-        Yaml.Mapping inputs = ComponentInputs.inputs(include, aliases);
+        Yaml.Mapping inputs = ComponentInputs.inputs( include, aliases );
         return inputs != null && inputs.getOpeningBracePrefix() == null &&
-               ComponentInputs.find(inputs, inputName) == null &&
-               ComponentInputs.find(inputs, MERGE_KEY) == null;
+                ComponentInputs.find( inputs, inputName ) == null &&
+                ComponentInputs.find( inputs, MERGE_KEY ) == null;
     }
 
     private Yaml.@Nullable Mapping parseInputs() {
         return YamlParser.builder().build()
-                .parse(ComponentInputs.INPUTS + ":\n  " + inputName + ": " + value)
-                .filter(Yaml.Documents.class::isInstance)
-                .map(Yaml.Documents.class::cast)
-                .filter(docs -> docs.getDocuments().size() == 1)
-                .map(docs -> docs.getDocuments().get(0).getBlock())
-                .filter(AddComponentInput::isSingleInput)
-                .map(Yaml.Mapping.class::cast)
+                .parse( ComponentInputs.INPUTS + ":\n  " + inputName + ": " + value )
+                .filter( Yaml.Documents.class::isInstance )
+                .map( Yaml.Documents.class::cast )
+                .filter( docs -> docs.getDocuments().size() == 1 )
+                .map( docs -> docs.getDocuments().get( 0 ).getBlock() )
+                .filter( AddComponentInput::isSingleInput )
+                .map( Yaml.Mapping.class::cast )
                 .findFirst()
-                .orElse(null);
+                .orElse( null );
     }
 
     private static boolean isSingleInput(Yaml.Block block) {
         if (!(block instanceof Yaml.Mapping) || ((Yaml.Mapping) block).getEntries().size() != 1) {
             return false;
         }
-        Yaml.Block inputs = ((Yaml.Mapping) block).getEntries().get(0).getValue();
+        Yaml.Block inputs = ((Yaml.Mapping) block).getEntries().get( 0 ).getValue();
         return inputs instanceof Yaml.Mapping && ((Yaml.Mapping) inputs).getEntries().size() == 1;
     }
 }

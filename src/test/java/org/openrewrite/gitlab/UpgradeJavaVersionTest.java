@@ -26,7 +26,7 @@ import static org.openrewrite.yaml.Assertions.yaml;
 class UpgradeJavaVersionTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(new UpgradeJavaVersion(21));
+        spec.recipe( new UpgradeJavaVersion( 21 ) );
     }
 
     @DocumentExample
@@ -34,27 +34,27 @@ class UpgradeJavaVersionTest implements RewriteTest {
     void upgradeComponentInput() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              include:
-                - component: $CI_SERVER_FQDN/group/maven-build@1
-                  inputs:
-                    java_version: 17
-                - component: $CI_SERVER_FQDN/group/renovate@2
-              build:
-                script: ./mvnw verify
-              """,
-            """
-              include:
-                - component: $CI_SERVER_FQDN/group/maven-build@1
-                  inputs:
-                    java_version: 21
-                - component: $CI_SERVER_FQDN/group/renovate@2
-              build:
-                script: ./mvnw verify
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                include:
+                                  - component: $CI_SERVER_FQDN/group/maven-build@1
+                                    inputs:
+                                      java_version: 17
+                                  - component: $CI_SERVER_FQDN/group/renovate@2
+                                build:
+                                  script: ./mvnw verify
+                                """,
+                        """
+                                include:
+                                  - component: $CI_SERVER_FQDN/group/maven-build@1
+                                    inputs:
+                                      java_version: 21
+                                  - component: $CI_SERVER_FQDN/group/renovate@2
+                                build:
+                                  script: ./mvnw verify
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -62,21 +62,21 @@ class UpgradeJavaVersionTest implements RewriteTest {
     void upgradeQuotedJavaVersionInput() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              include:
-                - component: $CI_SERVER_FQDN/group/maven-build@1
-                  inputs:
-                    java_version: "17"
-              """,
-            """
-              include:
-                - component: $CI_SERVER_FQDN/group/maven-build@1
-                  inputs:
-                    java_version: "21"
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                include:
+                                  - component: $CI_SERVER_FQDN/group/maven-build@1
+                                    inputs:
+                                      java_version: "17"
+                                """,
+                        """
+                                include:
+                                  - component: $CI_SERVER_FQDN/group/maven-build@1
+                                    inputs:
+                                      java_version: "21"
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -84,27 +84,27 @@ class UpgradeJavaVersionTest implements RewriteTest {
     void upgradeAnchoredJavaVersionInputOnce() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              include:
-                - component: $CI_SERVER_FQDN/group/maven-build@1
-                  inputs:
-                    java_version: &java 17
-                - component: $CI_SERVER_FQDN/group/gradle-build@1
-                  inputs:
-                    java_version: *java
-              """,
-            """
-              include:
-                - component: $CI_SERVER_FQDN/group/maven-build@1
-                  inputs:
-                    java_version: &java 21
-                - component: $CI_SERVER_FQDN/group/gradle-build@1
-                  inputs:
-                    java_version: *java
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                include:
+                                  - component: $CI_SERVER_FQDN/group/maven-build@1
+                                    inputs:
+                                      java_version: &java 17
+                                  - component: $CI_SERVER_FQDN/group/gradle-build@1
+                                    inputs:
+                                      java_version: *java
+                                """,
+                        """
+                                include:
+                                  - component: $CI_SERVER_FQDN/group/maven-build@1
+                                    inputs:
+                                      java_version: &java 21
+                                  - component: $CI_SERVER_FQDN/group/gradle-build@1
+                                    inputs:
+                                      java_version: *java
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -114,18 +114,18 @@ class UpgradeJavaVersionTest implements RewriteTest {
         void javaVersionInputSameOrHigher() {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  include:
-                    - component: $CI_SERVER_FQDN/group/maven-build@1
-                      inputs:
-                        java_version: 21
-                    - component: $CI_SERVER_FQDN/group/gradle-build@1
-                      inputs:
-                        java_version: 25
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    yaml(
+                            """
+                                    include:
+                                      - component: $CI_SERVER_FQDN/group/maven-build@1
+                                        inputs:
+                                          java_version: 21
+                                      - component: $CI_SERVER_FQDN/group/gradle-build@1
+                                        inputs:
+                                          java_version: 25
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
 
@@ -133,18 +133,18 @@ class UpgradeJavaVersionTest implements RewriteTest {
         void javaVersionInputNotAMajor() {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  include:
-                    - component: $CI_SERVER_FQDN/group/maven-build@1
-                      inputs:
-                        java_version: 17.0.9
-                    - component: $CI_SERVER_FQDN/group/gradle-build@1
-                      inputs:
-                        java_version: $JAVA_VERSION
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    yaml(
+                            """
+                                    include:
+                                      - component: $CI_SERVER_FQDN/group/maven-build@1
+                                        inputs:
+                                          java_version: 17.0.9
+                                      - component: $CI_SERVER_FQDN/group/gradle-build@1
+                                        inputs:
+                                          java_version: $JAVA_VERSION
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
 
@@ -152,17 +152,17 @@ class UpgradeJavaVersionTest implements RewriteTest {
         void images() {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  image: eclipse-temurin:17
-                  build:
-                    image: maven:3-eclipse-temurin-17
-                    services:
-                      - eclipse-temurin:17-jre
-                    script: mvn verify
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    yaml(
+                            """
+                                    image: eclipse-temurin:17
+                                    build:
+                                      image: maven:3-eclipse-temurin-17
+                                      services:
+                                        - eclipse-temurin:17-jre
+                                      script: mvn verify
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
 
@@ -170,15 +170,15 @@ class UpgradeJavaVersionTest implements RewriteTest {
         void componentWithoutJavaVersionInput() {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  include:
-                    - component: $CI_SERVER_FQDN/group/maven-build@1
-                      inputs:
-                        stage: build
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    yaml(
+                            """
+                                    include:
+                                      - component: $CI_SERVER_FQDN/group/maven-build@1
+                                        inputs:
+                                          stage: build
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
     }

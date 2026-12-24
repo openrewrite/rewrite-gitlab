@@ -49,7 +49,7 @@ public class ChangeTemplate extends Recipe {
                 new ChangeValue(
                         "$.include[?(@.template =~ '" + oldTemplate + "(?:@.+)?')].template",
                         newTemplate,
-                        IsGitLabCiFile.FILE_PATTERN)
+                        IsGitLabCiFile.FILE_PATTERN )
         );
     }
 }

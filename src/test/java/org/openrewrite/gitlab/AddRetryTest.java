@@ -28,7 +28,7 @@ import static org.openrewrite.yaml.Assertions.yaml;
 class AddRetryTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(new AddRetry(2, List.of("runner_system_failure", "stuck_or_timeout_failure"), null, null));
+        spec.recipe( new AddRetry( 2, List.of( "runner_system_failure", "stuck_or_timeout_failure" ), null, null ) );
     }
 
     @DocumentExample
@@ -36,19 +36,19 @@ class AddRetryTest implements RewriteTest {
     void addRetryWithWhen() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              """,
-            """
-              default:
-                retry:
-                  max: 2
-                  when:
-                    - runner_system_failure
-                    - stuck_or_timeout_failure
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                """,
+                        """
+                                default:
+                                  retry:
+                                    max: 2
+                                    when:
+                                      - runner_system_failure
+                                      - stuck_or_timeout_failure
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -56,18 +56,18 @@ class AddRetryTest implements RewriteTest {
     void addSimpleRetry() {
         //language=yaml
         rewriteRun(
-          spec ->
-            spec.recipe(new AddRetry(1, null, null, null)),
-          yaml(
-            """
-              """,
-            """
-              default:
-                retry:
-                  max: 1
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                spec ->
+                        spec.recipe( new AddRetry( 1, null, null, null ) ),
+                yaml(
+                        """
+                                """,
+                        """
+                                default:
+                                  retry:
+                                    max: 1
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -75,22 +75,22 @@ class AddRetryTest implements RewriteTest {
     void mergeIntoExistingDefault() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              default:
-                image: ruby:3.0
-              """,
-            """
-              default:
-                image: ruby:3.0
-                retry:
-                  max: 2
-                  when:
-                    - runner_system_failure
-                    - stuck_or_timeout_failure
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                default:
+                                  image: ruby:3.0
+                                """,
+                        """
+                                default:
+                                  image: ruby:3.0
+                                  retry:
+                                    max: 2
+                                    when:
+                                      - runner_system_failure
+                                      - stuck_or_timeout_failure
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -98,23 +98,23 @@ class AddRetryTest implements RewriteTest {
     void addToSpecificJob() {
         //language=yaml
         rewriteRun(
-          spec ->
-            spec.recipe(new AddRetry(2, List.of("script_failure"), "build_job", null)),
-          yaml(
-            """
-              build_job:
-                script: make build
-              """,
-            """
-              build_job:
-                retry:
-                  max: 2
-                  when:
-                    - script_failure
-                script: make build
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                spec ->
+                        spec.recipe( new AddRetry( 2, List.of( "script_failure" ), "build_job", null ) ),
+                yaml(
+                        """
+                                build_job:
+                                  script: make build
+                                """,
+                        """
+                                build_job:
+                                  retry:
+                                    max: 2
+                                    when:
+                                      - script_failure
+                                  script: make build
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -124,17 +124,17 @@ class AddRetryTest implements RewriteTest {
         void noopWhenAlreadyPresent() {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  default:
-                    retry:
-                      max: 2
-                      when:
-                        - runner_system_failure
-                        - stuck_or_timeout_failure
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    yaml(
+                            """
+                                    default:
+                                      retry:
+                                        max: 2
+                                        when:
+                                          - runner_system_failure
+                                          - stuck_or_timeout_failure
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
 
@@ -142,15 +142,15 @@ class AddRetryTest implements RewriteTest {
         void noopWhenJobMissing() {
             //language=yaml
             rewriteRun(
-              spec ->
-                spec.recipe(new AddRetry(2, List.of("script_failure"), "buidl", null)),
-              yaml(
-                """
-                  build:
-                    script: make build
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    spec ->
+                            spec.recipe( new AddRetry( 2, List.of( "script_failure" ), "buidl", null ) ),
+                    yaml(
+                            """
+                                    build:
+                                      script: make build
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
     }

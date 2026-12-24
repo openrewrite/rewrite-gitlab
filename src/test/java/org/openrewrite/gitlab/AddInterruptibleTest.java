@@ -26,7 +26,7 @@ import static org.openrewrite.yaml.Assertions.yaml;
 class AddInterruptibleTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(new AddInterruptible(null, null));
+        spec.recipe( new AddInterruptible( null, null ) );
     }
 
     @DocumentExample
@@ -34,15 +34,15 @@ class AddInterruptibleTest implements RewriteTest {
     void addToDefault() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              """,
-            """
-              default:
-                interruptible: true
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                """,
+                        """
+                                default:
+                                  interruptible: true
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -50,18 +50,18 @@ class AddInterruptibleTest implements RewriteTest {
     void mergeIntoExistingDefault() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              default:
-                image: ruby:3.0
-              """,
-            """
-              default:
-                image: ruby:3.0
-                interruptible: true
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                default:
+                                  image: ruby:3.0
+                                """,
+                        """
+                                default:
+                                  image: ruby:3.0
+                                  interruptible: true
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -69,20 +69,20 @@ class AddInterruptibleTest implements RewriteTest {
     void addToSpecificJob() {
         //language=yaml
         rewriteRun(
-          spec ->
-            spec.recipe(new AddInterruptible("build_job", null)),
-          yaml(
-            """
-              build_job:
-                script: make build
-              """,
-            """
-              build_job:
-                interruptible: true
-                script: make build
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                spec ->
+                        spec.recipe( new AddInterruptible( "build_job", null ) ),
+                yaml(
+                        """
+                                build_job:
+                                  script: make build
+                                """,
+                        """
+                                build_job:
+                                  interruptible: true
+                                  script: make build
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -92,13 +92,13 @@ class AddInterruptibleTest implements RewriteTest {
         void noopWhenAlreadyPresent() {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  default:
-                    interruptible: true
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    yaml(
+                            """
+                                    default:
+                                      interruptible: true
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
 
@@ -106,15 +106,15 @@ class AddInterruptibleTest implements RewriteTest {
         void noopWhenJobMissing() {
             //language=yaml
             rewriteRun(
-              spec ->
-                spec.recipe(new AddInterruptible("buidl", null)),
-              yaml(
-                """
-                  build:
-                    script: make build
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    spec ->
+                            spec.recipe( new AddInterruptible( "buidl", null ) ),
+                    yaml(
+                            """
+                                    build:
+                                      script: make build
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
     }

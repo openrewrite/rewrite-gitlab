@@ -41,7 +41,7 @@ public class ChangeComponent extends Recipe {
 
     @Option(displayName = "Old Component version",
             description = "Version of the existing component to match: an exact version such as `0.10.0`, `~latest` or `main`, " +
-                          "or a semver pattern such as `1.x` or `~1`. Matches any version when omitted.",
+                    "or a semver pattern such as `1.x` or `~1`. Matches any version when omitted.",
             example = "1.x",
             required = false)
     @Nullable
@@ -67,77 +67,77 @@ public class ChangeComponent extends Recipe {
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        ComponentMatcher matcher = new ComponentMatcher(oldComponent, oldComponentVersion);
-        return Preconditions.check(new IsGitLabCiFile(), new YamlIsoVisitor<ExecutionContext>() {
+        ComponentMatcher matcher = new ComponentMatcher( oldComponent, oldComponentVersion );
+        return Preconditions.check( new IsGitLabCiFile(), new YamlIsoVisitor<ExecutionContext>() {
             @Override
             public Yaml.Document visitDocument(Yaml.Document document, ExecutionContext ctx) {
-                getCursor().putMessage(INCLUDED_COMPONENTS, includedComponents(document, getCursor().getParentOrThrow()));
-                return super.visitDocument(document, ctx);
+                getCursor().putMessage( INCLUDED_COMPONENTS, includedComponents( document, getCursor().getParentOrThrow() ) );
+                return super.visitDocument( document, ctx );
             }
 
             @Override
             public Yaml.Mapping.Entry visitMappingEntry(Yaml.Mapping.Entry entry, ExecutionContext ctx) {
-                Yaml.Mapping.Entry e = super.visitMappingEntry(entry, ctx);
-                ComponentReference reference = matcher.find(getCursor());
+                Yaml.Mapping.Entry e = super.visitMappingEntry( entry, ctx );
+                ComponentReference reference = matcher.find( getCursor() );
                 if (reference == null) {
                     return e;
                 }
-                ComponentReference changed = change(reference);
+                ComponentReference changed = change( reference );
                 Yaml.Scalar value = (Yaml.Scalar) e.getValue();
-                if (changed.toString().equals(value.getValue()) ||
-                    isIncludedElsewhere(e, reference, changed, getCursor().getNearestMessage(INCLUDED_COMPONENTS, emptyMap()))) {
+                if (changed.toString().equals( value.getValue() ) ||
+                        isIncludedElsewhere( e, reference, changed, getCursor().getNearestMessage( INCLUDED_COMPONENTS, emptyMap() ) )) {
                     return e;
                 }
-                return e.withValue(value.withValue(changed.toString()));
+                return e.withValue( value.withValue( changed.toString() ) );
             }
 
             private boolean isIncludedElsewhere(Yaml.Mapping.Entry entry, ComponentReference reference,
-                                                ComponentReference changed, Map<UUID, IncludedComponent> included) {
-                IncludedComponent self = included.get(entry.getId());
-                boolean pathChanged = !changed.getPath().equals(reference.getPath());
+                    ComponentReference changed, Map<UUID, IncludedComponent> included) {
+                IncludedComponent self = included.get( entry.getId() );
+                boolean pathChanged = !changed.getPath().equals( reference.getPath() );
                 for (Map.Entry<UUID, IncludedComponent> other : included.entrySet()) {
                     // Including a component again with different inputs is not a duplicate
-                    if (other.getKey().equals(entry.getId()) ||
-                        self != null && !self.getSettings().equals(other.getValue().getSettings())) {
+                    if (other.getKey().equals( entry.getId() ) ||
+                            self != null && !self.getSettings().equals( other.getValue().getSettings() )) {
                         continue;
                     }
                     ComponentReference otherReference = other.getValue().getReference();
-                    if (pathChanged && changed.getPath().equals(otherReference.getPath()) ||
-                        changed.equals(matcher.matches(otherReference) ? change(otherReference) : otherReference)) {
+                    if (pathChanged && changed.getPath().equals( otherReference.getPath() ) ||
+                            changed.equals( matcher.matches( otherReference ) ? change( otherReference ) : otherReference )) {
                         return true;
                     }
                 }
                 return false;
             }
-        });
+        } );
     }
 
     private ComponentReference change(ComponentReference reference) {
         if (newComponent != null) {
-            reference = reference.withPath(newComponent);
+            reference = reference.withPath( newComponent );
         }
         if (newComponentVersion != null) {
-            reference = reference.withVersion(newComponentVersion);
+            reference = reference.withVersion( newComponentVersion );
         }
         return reference;
     }
 
     private static Map<UUID, IncludedComponent> includedComponents(Yaml.Document document, Cursor parent) {
-        ComponentMatcher anyComponent = new ComponentMatcher(null, null);
+        ComponentMatcher anyComponent = new ComponentMatcher( null, null );
         return new YamlIsoVisitor<Map<UUID, IncludedComponent>>() {
             @Override
             public Yaml.Mapping.Entry visitMappingEntry(Yaml.Mapping.Entry entry, Map<UUID, IncludedComponent> included) {
-                ComponentReference reference = anyComponent.find(getCursor());
+                ComponentReference reference = anyComponent.find( getCursor() );
                 if (reference != null) {
                     Cursor includeCursor = getCursor().getParentTreeCursor();
                     Yaml.Mapping include = includeCursor.getValue();
-                    String settings = include.withEntries(ListUtils.filter(include.getEntries(),
-                            sibling -> sibling != entry)).printTrimmed(includeCursor.getParentOrThrow());
-                    included.put(entry.getId(), new IncludedComponent(reference, settings));
+                    String settings = include.withEntries( ListUtils.filter( include.getEntries(),
+                            sibling -> sibling != entry ) ).printTrimmed( includeCursor.getParentOrThrow() );
+                    included.put( entry.getId(), new IncludedComponent( reference, settings ) );
                 }
-                return super.visitMappingEntry(entry, included);
+                return super.visitMappingEntry( entry, included );
             }
-        }.reduce(document, new HashMap<>(), parent);
+        }.reduce( document, new HashMap<>(), parent );
     }
 
     @Value

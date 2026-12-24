@@ -66,15 +66,15 @@ public class AddCache extends Recipe {
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         StringBuilder snippet = new StringBuilder();
-        snippet.append("cache:\n  key: ").append(key).append("\n  paths:\n");
+        snippet.append( "cache:\n  key: " ).append( key ).append( "\n  paths:\n" );
         if (paths != null) {
             for (String p : paths) {
-                snippet.append("    - ").append(p).append("\n");
+                snippet.append( "    - " ).append( p ).append( "\n" );
             }
         }
         if (policy != null) {
-            snippet.append("  policy: ").append(policy);
+            snippet.append( "  policy: " ).append( policy );
         }
-        return MergeKeyword.job(jobName, snippet.toString(), acceptTheirs).getVisitor();
+        return MergeKeyword.job( jobName, snippet.toString(), acceptTheirs ).getVisitor();
     }
 }

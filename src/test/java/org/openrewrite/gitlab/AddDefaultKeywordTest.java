@@ -26,7 +26,7 @@ import static org.openrewrite.yaml.Assertions.yaml;
 class AddDefaultKeywordTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(new AddDefaultKeyword("image", "ruby:3.0", null));
+        spec.recipe( new AddDefaultKeyword( "image", "ruby:3.0", null ) );
     }
 
     @DocumentExample
@@ -34,15 +34,15 @@ class AddDefaultKeywordTest implements RewriteTest {
     void addToDefault() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              """,
-            """
-              default:
-                image: ruby:3.0
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                """,
+                        """
+                                default:
+                                  image: ruby:3.0
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -50,18 +50,18 @@ class AddDefaultKeywordTest implements RewriteTest {
     void mergeIntoExistingDefault() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              default:
-                interruptible: true
-              """,
-            """
-              default:
-                image: ruby:3.0
-                interruptible: true
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                default:
+                                  interruptible: true
+                                """,
+                        """
+                                default:
+                                  image: ruby:3.0
+                                  interruptible: true
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -71,15 +71,15 @@ class AddDefaultKeywordTest implements RewriteTest {
         void acceptTheirsPreservesExisting() {
             //language=yaml
             rewriteRun(
-              spec ->
-                spec.recipe(new AddDefaultKeyword("image", "ruby:3.0", true)),
-              yaml(
-                """
-                  default:
-                    image: node:18
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    spec ->
+                            spec.recipe( new AddDefaultKeyword( "image", "ruby:3.0", true ) ),
+                    yaml(
+                            """
+                                    default:
+                                      image: node:18
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
 
@@ -87,13 +87,13 @@ class AddDefaultKeywordTest implements RewriteTest {
         void noopWhenAlreadyPresent() {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  default:
-                    image: ruby:3.0
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    yaml(
+                            """
+                                    default:
+                                      image: ruby:3.0
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
     }

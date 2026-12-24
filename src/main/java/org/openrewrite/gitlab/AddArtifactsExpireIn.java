@@ -51,6 +51,6 @@ public class AddArtifactsExpireIn extends Recipe {
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return MergeKeyword.job(jobName, "artifacts:\n  expire_in: " + expireIn, acceptTheirs).getVisitor();
+        return MergeKeyword.job( jobName, "artifacts:\n  expire_in: " + expireIn, acceptTheirs ).getVisitor();
     }
 }

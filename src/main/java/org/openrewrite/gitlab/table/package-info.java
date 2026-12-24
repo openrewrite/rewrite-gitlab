@@ -16,5 +16,6 @@
 @NullMarked
 @NonNullFields
 package org.openrewrite.gitlab.table;
+
 import org.jspecify.annotations.NullMarked;
 import org.openrewrite.internal.lang.NonNullFields;

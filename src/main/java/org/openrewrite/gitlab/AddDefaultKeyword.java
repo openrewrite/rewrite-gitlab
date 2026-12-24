@@ -49,6 +49,6 @@ public class AddDefaultKeyword extends Recipe {
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return MergeKeyword.defaults(keyword + ": " + value, acceptTheirs).getVisitor();
+        return MergeKeyword.defaults( keyword + ": " + value, acceptTheirs ).getVisitor();
     }
 }

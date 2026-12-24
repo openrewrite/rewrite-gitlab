@@ -61,44 +61,44 @@ public class MigrateTemplateToComponent extends Recipe {
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         JsonPathMatcher matcher = new JsonPathMatcher(
-                "$.include[?(@.template =~ '" + oldTemplate + "(?:@.+)?')]");
+                "$.include[?(@.template =~ '" + oldTemplate + "(?:@.+)?')]" );
         String componentYaml = buildComponentYaml();
         return Preconditions.check(
                 new IsGitLabCiFile(),
                 new YamlIsoVisitor<ExecutionContext>() {
                     @Override
                     public Yaml.Sequence.@Nullable Entry visitSequenceEntry(Yaml.Sequence.Entry entry, ExecutionContext ctx) {
-                        Yaml.Sequence.Entry e = super.visitSequenceEntry(entry, ctx);
-                        if (!(e.getBlock() instanceof Yaml.Mapping) || !matcher.matches(new Cursor(getCursor(), e.getBlock()))) {
+                        Yaml.Sequence.Entry e = super.visitSequenceEntry( entry, ctx );
+                        if (!(e.getBlock() instanceof Yaml.Mapping) || !matcher.matches( new Cursor( getCursor(), e.getBlock() ) )) {
                             return e;
                         }
                         Yaml.Mapping original = (Yaml.Mapping) e.getBlock();
-                        Yaml.Mapping replacement = parseComponentMapping(componentYaml);
+                        Yaml.Mapping replacement = parseComponentMapping( componentYaml );
                         // Replacing the entry would drop its anchors and leave their aliases dangling
                         if (replacement == null || original.getEntries().isEmpty() ||
-                            !YamlAnchors.anchorsIn(original).isEmpty()) {
+                                !YamlAnchors.anchorsIn( original ).isEmpty()) {
                             return e;
                         }
-                        String firstEntryPrefix = original.getEntries().get(0).getPrefix();
-                        replacement = replacement.withEntries(ListUtils.mapFirst(replacement.getEntries(),
-                                first -> first.withPrefix(firstEntryPrefix)));
+                        String firstEntryPrefix = original.getEntries().get( 0 ).getPrefix();
+                        replacement = replacement.withEntries( ListUtils.mapFirst( replacement.getEntries(),
+                                first -> first.withPrefix( firstEntryPrefix ) ) );
                         // Formatting the entry rather than its block indents past the dash
-                        return autoFormat(e.withBlock(replacement), ctx, getCursor().getParentOrThrow());
+                        return autoFormat( e.withBlock( replacement ), ctx, getCursor().getParentOrThrow() );
                     }
                 }
         );
     }
 
     private String buildComponentYaml() {
-        StringBuilder sb = new StringBuilder("component: ")
-                .append(newComponent)
-                .append('@')
-                .append(version)
-                .append('\n');
+        StringBuilder sb = new StringBuilder( "component: " )
+                .append( newComponent )
+                .append( '@' )
+                .append( version )
+                .append( '\n' );
         if (inputs != null && !inputs.isEmpty()) {
-            sb.append("inputs:\n");
+            sb.append( "inputs:\n" );
             for (String input : inputs) {
-                sb.append("  ").append(input).append('\n');
+                sb.append( "  " ).append( input ).append( '\n' );
             }
         }
         return sb.toString();
@@ -106,10 +106,10 @@ public class MigrateTemplateToComponent extends Recipe {
 
     private static Yaml.@Nullable Mapping parseComponentMapping(String yamlString) {
         return YamlParser.builder().build()
-                .parse(yamlString)
-                .map(Yaml.Documents.class::cast)
-                .map(docs -> (Yaml.Mapping) docs.getDocuments().get(0).getBlock())
+                .parse( yamlString )
+                .map( Yaml.Documents.class::cast )
+                .map( docs -> (Yaml.Mapping) docs.getDocuments().get( 0 ).getBlock() )
                 .findFirst()
-                .orElse(null);
+                .orElse( null );
     }
 }

@@ -46,9 +46,9 @@ public class AddWorkflowRules extends Recipe {
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         return MergeKeyword.global(
                 //language=yml
-                "workflow:\n  rules:\n    " + (rules == null ? "" : rules.replace("\n", "\n    ")),
+                "workflow:\n  rules:\n    " + (rules == null ? "" : rules.replace( "\n", "\n    " )),
                 acceptTheirs,
-                null)
+                null )
                 .getVisitor();
     }
 }

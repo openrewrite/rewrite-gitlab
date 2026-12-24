@@ -38,11 +38,11 @@ import static java.util.Comparator.comparingInt;
 @Value
 public class OrderKeywords extends Recipe {
 
-    private static final Set<String> NON_JOB_KEYS = new HashSet<>(asList(
+    private static final Set<String> NON_JOB_KEYS = new HashSet<>( asList(
             "include", "stages", "variables", "workflow", "spec",
-            "image", "services", "cache", "before_script", "after_script"));
+            "image", "services", "cache", "before_script", "after_script" ) );
 
-    private static final Pattern REST_OF_LINE = Pattern.compile("[^\n]*?(\r?\n|\\z)");
+    private static final Pattern REST_OF_LINE = Pattern.compile( "[^\n]*?(\r?\n|\\z)" );
 
     String displayName = "Order GitLab CI keywords";
 
@@ -64,39 +64,39 @@ public class OrderKeywords extends Recipe {
                             return document;
                         }
                         Cursor cursor = getCursor();
-                        String newline = Autodetect.generalFormat(document).newLine();
-                        Map<UUID, Yaml> aliases = YamlAnchors.resolveAliases(document);
+                        String newline = Autodetect.generalFormat( document ).newLine();
+                        Map<UUID, Yaml> aliases = YamlAnchors.resolveAliases( document );
                         Yaml.Mapping root = (Yaml.Mapping) document.getBlock();
                         List<Yaml.Mapping.Entry> rootEntries = root.getEntries();
                         String[] prefixes = new String[rootEntries.size() + 1];
                         for (int i = 0; i < rootEntries.size(); i++) {
-                            prefixes[i] = rootEntries.get(i).getPrefix();
+                            prefixes[i] = rootEntries.get( i ).getPrefix();
                         }
                         prefixes[rootEntries.size()] = document.getEnd().getPrefix();
-                        root = root.withEntries(ListUtils.map(rootEntries, (i, entry) -> {
-                            entry = entry.withPrefix(prefixes[i]);
-                            Reordered job = isJob(entry) ? order((Yaml.Mapping) entry.getValue(), KeywordOrder.JOB,
-                                    prefixes[i + 1], newline, aliases, cursor) : null;
+                        root = root.withEntries( ListUtils.map( rootEntries, (i, entry) -> {
+                            entry = entry.withPrefix( prefixes[i] );
+                            Reordered job = isJob( entry ) ? order( (Yaml.Mapping) entry.getValue(), KeywordOrder.JOB,
+                                    prefixes[i + 1], newline, aliases, cursor ) : null;
                             if (job == null) {
                                 return entry;
                             }
                             prefixes[i + 1] = job.getFollowing();
-                            return entry.withValue(job.getMapping());
-                        }));
+                            return entry.withValue( job.getMapping() );
+                        } ) );
                         String documentEnd = prefixes[rootEntries.size()];
-                        Reordered ordered = order(root, KeywordOrder.GLOBAL, documentEnd, newline, aliases, cursor);
+                        Reordered ordered = order( root, KeywordOrder.GLOBAL, documentEnd, newline, aliases, cursor );
                         if (ordered != null) {
                             root = ordered.getMapping();
                             documentEnd = ordered.getFollowing();
                         }
-                        return document.withBlock(root).withEnd(document.getEnd().withPrefix(documentEnd));
+                        return document.withBlock( root ).withEnd( document.getEnd().withPrefix( documentEnd ) );
                     }
                 }
         );
     }
 
     private static boolean isJob(Yaml.Mapping.Entry entry) {
-        return entry.getValue() instanceof Yaml.Mapping && !NON_JOB_KEYS.contains(entry.getKey().getValue());
+        return entry.getValue() instanceof Yaml.Mapping && !NON_JOB_KEYS.contains( entry.getKey().getValue() );
     }
 
     @Value
@@ -113,18 +113,18 @@ public class OrderKeywords extends Recipe {
     }
 
     private static @Nullable Reordered order(Yaml.Mapping mapping, KeywordOrder order, String following,
-                                             String newline, Map<UUID, Yaml> aliases, Cursor cursor) {
+            String newline, Map<UUID, Yaml> aliases, Cursor cursor) {
         if (mapping.getOpeningBracePrefix() != null) {
             return null;
         }
         List<Yaml.Mapping.Entry> entries = mapping.getEntries();
-        List<Yaml.Mapping.Entry> ordered = new ArrayList<>(entries);
-        ordered.sort(comparingInt(entry -> order.rank(entry.getKey().getValue())));
-        if (ordered.equals(entries) || aliasPrecedesAnchor(ordered) ||
-            mergeOverridesPrecedingKey(entries, aliases) || mergeOverridesPrecedingKey(ordered, aliases)) {
+        List<Yaml.Mapping.Entry> ordered = new ArrayList<>( entries );
+        ordered.sort( comparingInt( entry -> order.rank( entry.getKey().getValue() ) ) );
+        if (ordered.equals( entries ) || aliasPrecedesAnchor( ordered ) ||
+                mergeOverridesPrecedingKey( entries, aliases ) || mergeOverridesPrecedingKey( ordered, aliases )) {
             return null;
         }
-        return relayout(mapping, ordered, following, newline, cursor);
+        return relayout( mapping, ordered, following, newline, cursor );
     }
 
     // An entry's prefix starts with the rest of the previous entry's last line (a trailing comment and the line
@@ -133,69 +133,69 @@ public class OrderKeywords extends Recipe {
     // in front of the first entry stays in first position as it separates the mapping from its parent key. The text
     // following the mapping likewise ends the line of its last entry, so it is relaid out together with the entries.
     private static Reordered relayout(Yaml.Mapping mapping, List<Yaml.Mapping.Entry> ordered, String following,
-                                      String newline, Cursor cursor) {
+            String newline, Cursor cursor) {
         List<Yaml.Mapping.Entry> entries = mapping.getEntries();
-        String firstPrefix = entries.get(0).getPrefix();
-        String parentLineEnd = firstPrefix.substring(0, firstPrefix.indexOf('\n') + 1);
-        String ownLines = firstPrefix.substring(parentLineEnd.length());
+        String firstPrefix = entries.get( 0 ).getPrefix();
+        String parentLineEnd = firstPrefix.substring( 0, firstPrefix.indexOf( '\n' ) + 1 );
+        String ownLines = firstPrefix.substring( parentLineEnd.length() );
         boolean endsWithoutLineBreak = false;
         Map<Yaml.Mapping.Entry, Slot> slots = new IdentityHashMap<>();
         for (int i = 0; i < entries.size(); i++) {
-            Yaml.Mapping.Entry entry = entries.get(i);
-            String next = i + 1 < entries.size() ? entries.get(i + 1).getPrefix() : following;
+            Yaml.Mapping.Entry entry = entries.get( i );
+            String next = i + 1 < entries.size() ? entries.get( i + 1 ).getPrefix() : following;
             String lineEnd = "";
             int ownLinesStart = 0;
-            if (!entry.getValue().print(cursor).endsWith("\n")) {
-                Matcher restOfLine = REST_OF_LINE.matcher(next);
+            if (!entry.getValue().print( cursor ).endsWith( "\n" )) {
+                Matcher restOfLine = REST_OF_LINE.matcher( next );
                 restOfLine.lookingAt();
-                endsWithoutLineBreak = restOfLine.group(1).isEmpty();
+                endsWithoutLineBreak = restOfLine.group( 1 ).isEmpty();
                 lineEnd = endsWithoutLineBreak ? restOfLine.group() + newline : restOfLine.group();
                 ownLinesStart = restOfLine.end();
             }
-            slots.put(entry, new Slot(ownLines, lineEnd));
-            ownLines = next.substring(ownLinesStart);
+            slots.put( entry, new Slot( ownLines, lineEnd ) );
+            ownLines = next.substring( ownLinesStart );
         }
 
-        Yaml.Mapping.Entry previousFirst = entries.get(0);
-        Yaml.Mapping.Entry newFirst = ordered.get(0);
-        String previousFirstWhitespace = leadingWhitespace(slots.get(previousFirst).getOwnLines());
-        String newFirstWhitespace = leadingWhitespace(slots.get(newFirst).getOwnLines());
-        slots.computeIfPresent(previousFirst, (entry, slot) -> slot.withOwnLines(
-                newFirstWhitespace + slot.getOwnLines().substring(previousFirstWhitespace.length())));
-        slots.computeIfPresent(newFirst, (entry, slot) -> slot.withOwnLines(
-                previousFirstWhitespace + slot.getOwnLines().substring(newFirstWhitespace.length())));
+        Yaml.Mapping.Entry previousFirst = entries.get( 0 );
+        Yaml.Mapping.Entry newFirst = ordered.get( 0 );
+        String previousFirstWhitespace = leadingWhitespace( slots.get( previousFirst ).getOwnLines() );
+        String newFirstWhitespace = leadingWhitespace( slots.get( newFirst ).getOwnLines() );
+        slots.computeIfPresent( previousFirst, (entry, slot) -> slot.withOwnLines(
+                newFirstWhitespace + slot.getOwnLines().substring( previousFirstWhitespace.length() ) ) );
+        slots.computeIfPresent( newFirst, (entry, slot) -> slot.withOwnLines(
+                previousFirstWhitespace + slot.getOwnLines().substring( newFirstWhitespace.length() ) ) );
 
-        List<Yaml.Mapping.Entry> relaidOut = new ArrayList<>(entries.size());
+        List<Yaml.Mapping.Entry> relaidOut = new ArrayList<>( entries.size() );
         String previousLineEnd = parentLineEnd;
         for (Yaml.Mapping.Entry entry : ordered) {
-            Slot slot = slots.get(entry);
-            relaidOut.add(entry.withPrefix(previousLineEnd + slot.getOwnLines()));
+            Slot slot = slots.get( entry );
+            relaidOut.add( entry.withPrefix( previousLineEnd + slot.getOwnLines() ) );
             previousLineEnd = slot.getLineEnd();
         }
-        if (endsWithoutLineBreak && previousLineEnd.endsWith(newline)) {
-            previousLineEnd = previousLineEnd.substring(0, previousLineEnd.length() - newline.length());
+        if (endsWithoutLineBreak && previousLineEnd.endsWith( newline )) {
+            previousLineEnd = previousLineEnd.substring( 0, previousLineEnd.length() - newline.length() );
         }
-        return new Reordered(mapping.withEntries(relaidOut), previousLineEnd + ownLines);
+        return new Reordered( mapping.withEntries( relaidOut ), previousLineEnd + ownLines );
     }
 
     private static String leadingWhitespace(String prefix) {
-        int end = StringUtils.indexOfNonWhitespace(prefix);
-        return end < 0 ? prefix : prefix.substring(0, end);
+        int end = StringUtils.indexOfNonWhitespace( prefix );
+        return end < 0 ? prefix : prefix.substring( 0, end );
     }
 
     private static boolean aliasPrecedesAnchor(List<Yaml.Mapping.Entry> ordered) {
-        List<Set<String>> anchorsPerEntry = new ArrayList<>(ordered.size());
+        List<Set<String>> anchorsPerEntry = new ArrayList<>( ordered.size() );
         Set<String> siblingAnchors = new HashSet<>();
         for (Yaml.Mapping.Entry entry : ordered) {
-            Set<String> anchors = YamlAnchors.anchorsIn(entry);
-            anchorsPerEntry.add(anchors);
-            siblingAnchors.addAll(anchors);
+            Set<String> anchors = YamlAnchors.anchorsIn( entry );
+            anchorsPerEntry.add( anchors );
+            siblingAnchors.addAll( anchors );
         }
         Set<String> defined = new HashSet<>();
         for (int i = 0; i < ordered.size(); i++) {
-            defined.addAll(anchorsPerEntry.get(i));
-            for (String alias : YamlAnchors.aliasesIn(ordered.get(i))) {
-                if (siblingAnchors.contains(alias) && !defined.contains(alias)) {
+            defined.addAll( anchorsPerEntry.get( i ) );
+            for (String alias : YamlAnchors.aliasesIn( ordered.get( i ) )) {
+                if (siblingAnchors.contains( alias ) && !defined.contains( alias )) {
                     return true;
                 }
             }
@@ -209,13 +209,13 @@ public class OrderKeywords extends Recipe {
         Set<String> preceding = new HashSet<>();
         for (Yaml.Mapping.Entry entry : entries) {
             String key = entry.getKey().getValue();
-            if ("<<".equals(key) && !preceding.isEmpty()) {
-                Set<String> merged = mergedKeys(entry.getValue(), aliases, new HashSet<>());
-                if (merged == null || !disjoint(preceding, merged)) {
+            if ("<<".equals( key ) && !preceding.isEmpty()) {
+                Set<String> merged = mergedKeys( entry.getValue(), aliases, new HashSet<>() );
+                if (merged == null || !disjoint( preceding, merged )) {
                     return true;
                 }
             }
-            preceding.add(key);
+            preceding.add( key );
         }
         return false;
     }
@@ -224,32 +224,32 @@ public class OrderKeywords extends Recipe {
         if (value instanceof Yaml.Sequence) {
             Set<String> keys = new HashSet<>();
             for (Yaml.Sequence.Entry entry : ((Yaml.Sequence) value).getEntries()) {
-                Set<String> merged = mergedKeys(entry.getBlock(), aliases, visited);
+                Set<String> merged = mergedKeys( entry.getBlock(), aliases, visited );
                 if (merged == null) {
                     return null;
                 }
-                keys.addAll(merged);
+                keys.addAll( merged );
             }
             return keys;
         }
-        Yaml.Mapping merged = YamlAnchors.mergedMapping(value, aliases);
+        Yaml.Mapping merged = YamlAnchors.mergedMapping( value, aliases );
         if (merged == null) {
             return null;
         }
         Set<String> keys = new HashSet<>();
-        if (!visited.add(merged.getId())) {
+        if (!visited.add( merged.getId() )) {
             return keys;
         }
         for (Yaml.Mapping.Entry entry : merged.getEntries()) {
             String key = entry.getKey().getValue();
-            if ("<<".equals(key)) {
-                Set<String> nested = mergedKeys(entry.getValue(), aliases, visited);
+            if ("<<".equals( key )) {
+                Set<String> nested = mergedKeys( entry.getValue(), aliases, visited );
                 if (nested == null) {
                     return null;
                 }
-                keys.addAll(nested);
+                keys.addAll( nested );
             } else {
-                keys.add(key);
+                keys.add( key );
             }
         }
         return keys;

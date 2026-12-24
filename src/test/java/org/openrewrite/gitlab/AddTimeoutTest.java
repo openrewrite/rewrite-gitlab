@@ -26,7 +26,7 @@ import static org.openrewrite.yaml.Assertions.yaml;
 class AddTimeoutTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(new AddTimeout("1 hour", null, null));
+        spec.recipe( new AddTimeout( "1 hour", null, null ) );
     }
 
     @DocumentExample
@@ -34,15 +34,15 @@ class AddTimeoutTest implements RewriteTest {
     void addToDefault() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              """,
-            """
-              default:
-                timeout: 1 hour
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                """,
+                        """
+                                default:
+                                  timeout: 1 hour
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -50,18 +50,18 @@ class AddTimeoutTest implements RewriteTest {
     void mergeIntoExistingDefault() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              default:
-                image: ruby:3.0
-              """,
-            """
-              default:
-                image: ruby:3.0
-                timeout: 1 hour
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                default:
+                                  image: ruby:3.0
+                                """,
+                        """
+                                default:
+                                  image: ruby:3.0
+                                  timeout: 1 hour
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -69,20 +69,20 @@ class AddTimeoutTest implements RewriteTest {
     void addToSpecificJob() {
         //language=yaml
         rewriteRun(
-          spec ->
-            spec.recipe(new AddTimeout("30 minutes", "build_job", null)),
-          yaml(
-            """
-              build_job:
-                script: make build
-              """,
-            """
-              build_job:
-                timeout: 30 minutes
-                script: make build
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                spec ->
+                        spec.recipe( new AddTimeout( "30 minutes", "build_job", null ) ),
+                yaml(
+                        """
+                                build_job:
+                                  script: make build
+                                """,
+                        """
+                                build_job:
+                                  timeout: 30 minutes
+                                  script: make build
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -90,27 +90,27 @@ class AddTimeoutTest implements RewriteTest {
     void addDefaultBeforeJobs() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              stages:
-                - build
+                yaml(
+                        """
+                                stages:
+                                  - build
 
-              build_job:
-                stage: build
-                script: make build
-              """,
-            """
-              stages:
-                - build
-              default:
-                timeout: 1 hour
+                                build_job:
+                                  stage: build
+                                  script: make build
+                                """,
+                        """
+                                stages:
+                                  - build
+                                default:
+                                  timeout: 1 hour
 
-              build_job:
-                stage: build
-                script: make build
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                                build_job:
+                                  stage: build
+                                  script: make build
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -118,36 +118,36 @@ class AddTimeoutTest implements RewriteTest {
     void addToJobAfterKeywordsThatComeBefore() {
         //language=yaml
         rewriteRun(
-          spec ->
-            spec.recipe(new AddTimeout("30 minutes", "build_job", null)),
-          yaml(
-            """
-              .defaults: &defaults
-                image: ruby:3.0
+                spec ->
+                        spec.recipe( new AddTimeout( "30 minutes", "build_job", null ) ),
+                yaml(
+                        """
+                                .defaults: &defaults
+                                  image: ruby:3.0
 
-              build_job:
-                <<: *defaults
-                stage: build
-                script: make build
-                artifacts:
-                  paths:
-                    - build/
-              """,
-            """
-              .defaults: &defaults
-                image: ruby:3.0
+                                build_job:
+                                  <<: *defaults
+                                  stage: build
+                                  script: make build
+                                  artifacts:
+                                    paths:
+                                      - build/
+                                """,
+                        """
+                                .defaults: &defaults
+                                  image: ruby:3.0
 
-              build_job:
-                <<: *defaults
-                stage: build
-                timeout: 30 minutes
-                script: make build
-                artifacts:
-                  paths:
-                    - build/
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                                build_job:
+                                  <<: *defaults
+                                  stage: build
+                                  timeout: 30 minutes
+                                  script: make build
+                                  artifacts:
+                                    paths:
+                                      - build/
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -155,20 +155,20 @@ class AddTimeoutTest implements RewriteTest {
     void addToHiddenJob() {
         //language=yaml
         rewriteRun(
-          spec ->
-            spec.recipe(new AddTimeout("30 minutes", ".build_template", null)),
-          yaml(
-            """
-              .build_template:
-                script: make build
-              """,
-            """
-              .build_template:
-                timeout: 30 minutes
-                script: make build
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                spec ->
+                        spec.recipe( new AddTimeout( "30 minutes", ".build_template", null ) ),
+                yaml(
+                        """
+                                .build_template:
+                                  script: make build
+                                """,
+                        """
+                                .build_template:
+                                  timeout: 30 minutes
+                                  script: make build
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -176,30 +176,30 @@ class AddTimeoutTest implements RewriteTest {
     void addToJobAfterSpecHeader() {
         //language=yaml
         rewriteRun(
-          spec ->
-            spec.recipe(new AddTimeout("30 minutes", "build_job", null)),
-          yaml(
-            """
-              spec:
-                inputs:
-                  stage:
-                    default: build
-              ---
-              build_job:
-                script: make build
-              """,
-            """
-              spec:
-                inputs:
-                  stage:
-                    default: build
-              ---
-              build_job:
-                timeout: 30 minutes
-                script: make build
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                spec ->
+                        spec.recipe( new AddTimeout( "30 minutes", "build_job", null ) ),
+                yaml(
+                        """
+                                spec:
+                                  inputs:
+                                    stage:
+                                      default: build
+                                ---
+                                build_job:
+                                  script: make build
+                                """,
+                        """
+                                spec:
+                                  inputs:
+                                    stage:
+                                      default: build
+                                ---
+                                build_job:
+                                  timeout: 30 minutes
+                                  script: make build
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -207,29 +207,29 @@ class AddTimeoutTest implements RewriteTest {
     void addDefaultAfterSpecHeader() {
         //language=yaml
         rewriteRun(
-          yaml(
-            """
-              spec:
-                inputs:
-                  stage:
-                    default: build
-              ---
-              build_job:
-                script: make build
-              """,
-            """
-              spec:
-                inputs:
-                  stage:
-                    default: build
-              ---
-              default:
-                timeout: 1 hour
-              build_job:
-                script: make build
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                yaml(
+                        """
+                                spec:
+                                  inputs:
+                                    stage:
+                                      default: build
+                                ---
+                                build_job:
+                                  script: make build
+                                """,
+                        """
+                                spec:
+                                  inputs:
+                                    stage:
+                                      default: build
+                                ---
+                                default:
+                                  timeout: 1 hour
+                                build_job:
+                                  script: make build
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -237,26 +237,26 @@ class AddTimeoutTest implements RewriteTest {
     void appendAfterBlockScalar() {
         //language=yaml
         rewriteRun(
-          spec ->
-            spec.recipe(new AddTimeout("30 minutes", "build_job", null)),
-          yaml(
-            """
-              build_job:
-                rules:
-                  - if: |
-                      $CI_COMMIT_BRANCH == "main"
-                script: make build
-              """,
-            """
-              build_job:
-                rules:
-                  - if: |
-                      $CI_COMMIT_BRANCH == "main"
-                script: make build
-                timeout: 30 minutes
-              """,
-            source -> source.path(".gitlab-ci.yml")
-          )
+                spec ->
+                        spec.recipe( new AddTimeout( "30 minutes", "build_job", null ) ),
+                yaml(
+                        """
+                                build_job:
+                                  rules:
+                                    - if: |
+                                        $CI_COMMIT_BRANCH == "main"
+                                  script: make build
+                                """,
+                        """
+                                build_job:
+                                  rules:
+                                    - if: |
+                                        $CI_COMMIT_BRANCH == "main"
+                                  script: make build
+                                  timeout: 30 minutes
+                                """,
+                        source -> source.path( ".gitlab-ci.yml" )
+                )
         );
     }
 
@@ -266,13 +266,13 @@ class AddTimeoutTest implements RewriteTest {
         void noopWhenAlreadyPresent() {
             //language=yaml
             rewriteRun(
-              yaml(
-                """
-                  default:
-                    timeout: 1 hour
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    yaml(
+                            """
+                                    default:
+                                      timeout: 1 hour
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
 
@@ -280,18 +280,18 @@ class AddTimeoutTest implements RewriteTest {
         void noopWhenJobMissing() {
             //language=yaml
             rewriteRun(
-              spec ->
-                spec.recipe(new AddTimeout("30 minutes", "deploy_job", null)),
-              yaml(
-                """
-                  stages:
-                    - build
+                    spec ->
+                            spec.recipe( new AddTimeout( "30 minutes", "deploy_job", null ) ),
+                    yaml(
+                            """
+                                    stages:
+                                      - build
 
-                  build_job:
-                    script: make build
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                                    build_job:
+                                      script: make build
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
 
@@ -299,20 +299,20 @@ class AddTimeoutTest implements RewriteTest {
         void noopWhenJobOnlyInSpecHeader() {
             //language=yaml
             rewriteRun(
-              spec ->
-                spec.recipe(new AddTimeout("30 minutes", "spec", null)),
-              yaml(
-                """
-                  spec:
-                    inputs:
-                      stage:
-                        default: build
-                  ---
-                  build_job:
-                    script: make build
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    spec ->
+                            spec.recipe( new AddTimeout( "30 minutes", "spec", null ) ),
+                    yaml(
+                            """
+                                    spec:
+                                      inputs:
+                                        stage:
+                                          default: build
+                                    ---
+                                    build_job:
+                                      script: make build
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
 
@@ -320,16 +320,16 @@ class AddTimeoutTest implements RewriteTest {
         void noopWhenJobIsAlias() {
             //language=yaml
             rewriteRun(
-              spec ->
-                spec.recipe(new AddTimeout("30 minutes", "test_job", null)),
-              yaml(
-                """
-                  build_job: &build
-                    script: make build
-                  test_job: *build
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    spec ->
+                            spec.recipe( new AddTimeout( "30 minutes", "test_job", null ) ),
+                    yaml(
+                            """
+                                    build_job: &build
+                                      script: make build
+                                    test_job: *build
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
 
@@ -337,14 +337,14 @@ class AddTimeoutTest implements RewriteTest {
         void noopWhenJobIsEmpty() {
             //language=yaml
             rewriteRun(
-              spec ->
-                spec.recipe(new AddTimeout("30 minutes", "build_job", null)),
-              yaml(
-                """
-                  build_job:
-                  """,
-                source -> source.path(".gitlab-ci.yml")
-              )
+                    spec ->
+                            spec.recipe( new AddTimeout( "30 minutes", "build_job", null ) ),
+                    yaml(
+                            """
+                                    build_job:
+                                    """,
+                            source -> source.path( ".gitlab-ci.yml" )
+                    )
             );
         }
     }

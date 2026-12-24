@@ -51,25 +51,25 @@ public class AddComponent extends Recipe {
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         StringBuilder includeBlock = new StringBuilder()
-                .append("include:\n")
-                .append(" - component: ")
-                .append(newComponent)
-                .append("@")
-                .append(version)
-                .append("\n");
+                .append( "include:\n" )
+                .append( " - component: " )
+                .append( newComponent )
+                .append( "@" )
+                .append( version )
+                .append( "\n" );
 
         if (inputs != null && !inputs.isEmpty()) {
-            includeBlock.append("   inputs:\n");
-            inputs.forEach(input -> includeBlock.append("     ").append(input).append("\n"));
+            includeBlock.append( "   inputs:\n" );
+            inputs.forEach( input -> includeBlock.append( "     " ).append( input ).append( "\n" ) );
         }
 
-        String anyVersionOfComponent = "$.include[?(@.component =~ '" + Pattern.quote(newComponent) + "(?:@.+)?')].component";
+        String anyVersionOfComponent = "$.include[?(@.component =~ '" + Pattern.quote( newComponent ) + "(?:@.+)?')].component";
         return Preconditions.check(
-                Preconditions.not(new FindKey(anyVersionOfComponent).getVisitor()),
+                Preconditions.not( new FindKey( anyVersionOfComponent ).getVisitor() ),
                 MergeKeyword.include(
                         //language=yml
                         includeBlock.toString(),
-                        "component")
-                        .getVisitor());
+                        "component" )
+                        .getVisitor() );
     }
 }

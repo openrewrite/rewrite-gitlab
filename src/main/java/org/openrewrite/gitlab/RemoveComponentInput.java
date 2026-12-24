@@ -44,7 +44,7 @@ public class RemoveComponentInput extends Recipe {
 
     @Option(displayName = "Version",
             description = "Version of the component to match: an exact version such as `0.10.0`, `~latest` or `main`, " +
-                          "or a semver pattern such as `1.x` or `~1`. Matches any version when omitted.",
+                    "or a semver pattern such as `1.x` or `~1`. Matches any version when omitted.",
             example = "1.x",
             required = false)
     @Nullable
@@ -61,42 +61,42 @@ public class RemoveComponentInput extends Recipe {
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        ComponentMatcher matcher = new ComponentMatcher(component, version);
-        return Preconditions.check(new IsGitLabCiFile(), new YamlIsoVisitor<ExecutionContext>() {
+        ComponentMatcher matcher = new ComponentMatcher( component, version );
+        return Preconditions.check( new IsGitLabCiFile(), new YamlIsoVisitor<ExecutionContext>() {
             @Override
             public Yaml.Document visitDocument(Yaml.Document document, ExecutionContext ctx) {
-                getCursor().putMessage(ALIASES, YamlAnchors.aliasesIn(document));
-                return super.visitDocument(document, ctx);
+                getCursor().putMessage( ALIASES, YamlAnchors.aliasesIn( document ) );
+                return super.visitDocument( document, ctx );
             }
 
             @Override
             public Yaml.Mapping visitMapping(Yaml.Mapping mapping, ExecutionContext ctx) {
-                Yaml.Mapping m = super.visitMapping(mapping, ctx);
-                if (matcher.findInclude(getCursor()) == null) {
+                Yaml.Mapping m = super.visitMapping( mapping, ctx );
+                if (matcher.findInclude( getCursor() ) == null) {
                     return m;
                 }
-                Set<String> aliases = getCursor().getNearestMessage(ALIASES, emptySet());
-                Yaml.Mapping inputs = ComponentInputs.inputs(m, aliases);
-                Yaml.Mapping.Entry input = inputs == null ? null : ComponentInputs.find(inputs, inputName);
-                if (input == null || !disjoint(YamlAnchors.anchorsIn(input), aliases)) {
+                Set<String> aliases = getCursor().getNearestMessage( ALIASES, emptySet() );
+                Yaml.Mapping inputs = ComponentInputs.inputs( m, aliases );
+                Yaml.Mapping.Entry input = inputs == null ? null : ComponentInputs.find( inputs, inputName );
+                if (input == null || !disjoint( YamlAnchors.anchorsIn( input ), aliases )) {
                     return m;
                 }
-                Yaml.Mapping remaining = inputs.withEntries(remove(inputs.getEntries(), input));
+                Yaml.Mapping remaining = inputs.withEntries( remove( inputs.getEntries(), input ) );
                 if (!remaining.getEntries().isEmpty()) {
-                    return ComponentInputs.withInputs(m, remaining);
+                    return ComponentInputs.withInputs( m, remaining );
                 }
-                return m.withEntries(remove(m.getEntries(), requireNonNull(ComponentInputs.find(m, ComponentInputs.INPUTS))));
+                return m.withEntries( remove( m.getEntries(), requireNonNull( ComponentInputs.find( m, ComponentInputs.INPUTS ) ) ) );
             }
-        });
+        } );
     }
 
     private static List<Yaml.Mapping.Entry> remove(List<Yaml.Mapping.Entry> entries, Yaml.Mapping.Entry removed) {
-        List<Yaml.Mapping.Entry> remaining = new ArrayList<>(entries);
-        int index = remaining.indexOf(removed);
-        remaining.remove(index);
+        List<Yaml.Mapping.Entry> remaining = new ArrayList<>( entries );
+        int index = remaining.indexOf( removed );
+        remaining.remove( index );
         // The first entry follows the parent's key or dash, so its prefix carries over to the next entry
         if (index == 0 && !remaining.isEmpty()) {
-            remaining.set(0, remaining.get(0).withPrefix(removed.getPrefix()));
+            remaining.set( 0, remaining.get( 0 ).withPrefix( removed.getPrefix() ) );
         }
         return remaining;
     }
